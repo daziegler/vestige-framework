@@ -33,7 +33,7 @@ final class Kernel implements RequestHandlerInterface
      */
     public function __construct(
         private readonly string $basePath,
-        private readonly array $providers = [],
+        private readonly array $providers,
     ) {}
 
     public function boot(): void

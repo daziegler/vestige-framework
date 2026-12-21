@@ -30,7 +30,7 @@ final class ProviderOverridesTest extends TestCase
     #[Test]
     public function providers_cannot_rebind_kernel_services(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/kernel-rebind-app');
+        $kernel = new Kernel(__DIR__ . '/apps/kernel-rebind-app', providers: []);
 
         $this->expectException(BindingException::class);
         $kernel->boot();
