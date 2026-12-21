@@ -30,9 +30,13 @@ final class Kernel implements RequestHandlerInterface
     private Config $config;
     private bool $booted = false;
 
+    /**
+     * @param list<ServiceProviderInterface> $providers registered after the configured providers
+     */
     public function __construct(
         private readonly string $basePath,
         private readonly Environment $env = Environment::Production,
+        private readonly array $providers = [],
     ) {}
 
     public function boot(): void
@@ -91,6 +95,10 @@ final class Kernel implements RequestHandlerInterface
         $providers = $this->config->getOr('app.providers', []);
         foreach ($providers as $class) {
             $provider = new $class();
+            $provider->register($this->container);
+        }
+
+        foreach ($this->providers as $provider) {
             $provider->register($this->container);
         }
     }
