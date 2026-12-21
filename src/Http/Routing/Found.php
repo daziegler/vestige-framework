@@ -13,6 +13,6 @@ final readonly class Found implements DispatchResultInterface
      */
     public function __construct(
         public Route $route,
-        public array $vars = [],
+        public array $vars,
     ) {}
 }

@@ -17,8 +17,8 @@ final readonly class Route
         public HttpMethod $method,
         public string $path,
         public string $controller,
-        public array $middleware = [],
-        public ?string $name = null,
+        public array $middleware,
+        public ?string $name,
     ) {}
 
     /** @param class-string<ControllerInterface> $controller */
