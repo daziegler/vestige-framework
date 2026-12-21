@@ -24,7 +24,7 @@ return [
         LoggerInterface::class,
     ],
     'middleware' => [
-        SessionMiddleware::class,
         ErrorHandlerMiddleware::class,
+        SessionMiddleware::class,
     ],
 ];
