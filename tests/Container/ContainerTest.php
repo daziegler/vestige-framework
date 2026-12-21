@@ -9,6 +9,7 @@ use League\Container\ReflectionContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\NotFoundExceptionInterface;
 use Vestige\Container\Container;
 use Vestige\Container\Definition;
 use Vestige\Container\Exceptions\BindingException;
@@ -29,6 +30,27 @@ final class ContainerTest extends TestCase
         $container->register(SimpleService::class);
 
         self::assertInstanceOf(SimpleService::class, $container->get(SimpleService::class));
+    }
+
+    #[Test]
+    public function register_autowires_constructor_dependencies(): void
+    {
+        $container = $this->autowiringContainer();
+        $dependency = new SimpleService();
+        $container->bind(SimpleService::class, $dependency);
+        $container->register(DependentService::class);
+
+        self::assertSame($dependency, $container->get(DependentService::class)->dependency);
+    }
+
+    #[Test]
+    public function register_fails_on_resolution_for_a_non_class(): void
+    {
+        $container = new Container(new LeagueContainer());
+        $container->register('not.a.class');
+
+        $this->expectException(NotFoundExceptionInterface::class);
+        $container->get('not.a.class');
     }
 
     #[Test]
@@ -146,6 +168,19 @@ final class ContainerTest extends TestCase
         $container->replace('service', $replacement);
 
         self::assertSame($replacement, $container->get('service'));
+    }
+
+    #[Test]
+    public function replacing_a_class_with_its_own_name_autowires_it(): void
+    {
+        $container = $this->autowiringContainer();
+        $dependency = new SimpleService();
+        $container->bind(SimpleService::class, $dependency);
+        $container->bind(DependentService::class, static fn(): DependentService => new DependentService(new SimpleService()));
+
+        $container->replace(DependentService::class, DependentService::class);
+
+        self::assertSame($dependency, $container->get(DependentService::class)->dependency);
     }
 
     #[Test]

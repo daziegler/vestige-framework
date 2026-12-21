@@ -7,11 +7,18 @@ namespace Vestige\Container;
 use League\Container\Container as LeagueContainer;
 use League\Container\Definition\DefinitionInterface as LeagueDefinitionInterface;
 use League\Container\Exception\NotFoundException;
+use League\Container\ReflectionContainer;
 use Vestige\Container\Exceptions\BindingException;
 
 final readonly class Container implements ContainerInterface
 {
-    public function __construct(private LeagueContainer $delegate) {}
+    private ReflectionContainer $autowirer;
+
+    public function __construct(private LeagueContainer $delegate)
+    {
+        $this->autowirer = new ReflectionContainer(mode: ReflectionContainer::AUTO_WIRING);
+        $this->autowirer->setContainer($delegate);
+    }
 
     public function get(string $id): mixed
     {
@@ -25,13 +32,7 @@ final readonly class Container implements ContainerInterface
 
     public function register(string $class): DefinitionInterface
     {
-        if ($this->definitionFor($class) !== null) {
-            throw BindingException::alreadyBound($class);
-        }
-
-        $leagueDefinition = $this->delegate->add($class);
-
-        return new Definition($leagueDefinition);
+        return $this->bind($class, $class);
     }
 
     public function bind(string $id, string|object|callable $concrete): DefinitionInterface
@@ -40,7 +41,7 @@ final readonly class Container implements ContainerInterface
             throw BindingException::alreadyBound($id);
         }
 
-        $leagueDefinition = $this->delegate->add($id, $concrete);
+        $leagueDefinition = $this->delegate->add($id, $this->autowired($id, $concrete));
 
         return new Definition($leagueDefinition);
     }
@@ -52,7 +53,7 @@ final readonly class Container implements ContainerInterface
             throw BindingException::notBound($id);
         }
 
-        $leagueDefinition->setConcrete($concrete);
+        $leagueDefinition->setConcrete($this->autowired($id, $concrete));
 
         return new Definition($leagueDefinition);
     }
@@ -67,5 +68,17 @@ final readonly class Container implements ContainerInterface
         } catch (NotFoundException) {
             return null;
         }
+    }
+
+    /**
+     * League builds a class bound to its own id without autowiring.
+     */
+    private function autowired(string $id, string|object|callable $concrete): string|object|callable
+    {
+        if ($concrete !== $id) {
+            return $concrete;
+        }
+
+        return fn(): mixed => $this->autowirer->get($concrete);
     }
 }
