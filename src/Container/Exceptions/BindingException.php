@@ -16,6 +16,9 @@ final class BindingException extends LogicException implements ContainerExceptio
 
     public static function notBound(string $id): self
     {
-        return new self(sprintf('%s is not bound, so there is nothing to replace. Use bind() instead.', $id));
+        return new self(sprintf(
+            '%s is not bound, so there is nothing to replace. Replace the id its consumers resolve, or bind() it to define it.',
+            $id,
+        ));
     }
 }

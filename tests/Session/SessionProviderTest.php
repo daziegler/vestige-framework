@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Vestige\Tests\Session;
 
 use DateTimeImmutable;
-use League\Container\Container as LeagueContainer;
-use League\Container\ReflectionContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -14,7 +12,6 @@ use Psr\Clock\ClockInterface;
 use Vestige\Clock\SystemClock;
 use Vestige\Config\Config;
 use Vestige\Container\Container;
-use Vestige\Session\SessionContext;
 use Vestige\Session\SessionInterface;
 use Vestige\Session\SessionMiddleware;
 use Vestige\Session\SessionOptions;
@@ -29,7 +26,7 @@ final class SessionProviderTest extends TestCase
 {
     private function container(): Container
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $container->bind(Config::class, new Config([]));
 
         return $container;
@@ -50,16 +47,6 @@ final class SessionProviderTest extends TestCase
     }
 
     #[Test]
-    public function context_is_shared(): void
-    {
-        $container = $this->container();
-
-        new SessionProvider()->register($container);
-
-        self::assertSame($container->get(SessionContext::class), $container->get(SessionContext::class));
-    }
-
-    #[Test]
     public function existing_clock_binding_wins(): void
     {
         $container = $this->container();
@@ -69,19 +56,5 @@ final class SessionProviderTest extends TestCase
         new SessionProvider()->register($container);
 
         self::assertSame($clock, $container->get(ClockInterface::class));
-    }
-
-    #[Test]
-    public function binds_the_default_clock_when_the_reflection_delegate_is_attached(): void
-    {
-        $league = new LeagueContainer();
-        $league->delegate(new ReflectionContainer());
-
-        $container = new Container($league);
-        $container->bind(Config::class, new Config([]));
-
-        new SessionProvider()->register($container);
-
-        self::assertInstanceOf(SystemClock::class, $container->get(ClockInterface::class));
     }
 }

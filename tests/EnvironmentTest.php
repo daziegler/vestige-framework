@@ -29,10 +29,33 @@ final class EnvironmentTest extends TestCase
     }
 
     #[Test]
+    public function from_globals_reads_server_when_env_lacks_app_env(): void
+    {
+        $_SERVER['APP_ENV'] = 'development';
+
+        self::assertSame(Environment::Development, Environment::fromGlobals());
+    }
+
+    #[Test]
+    public function from_globals_reads_the_process_environment_last(): void
+    {
+        putenv('APP_ENV=development');
+
+        self::assertSame(Environment::Development, Environment::fromGlobals());
+    }
+
+    #[Test]
+    public function from_globals_prefers_env_over_server(): void
+    {
+        $_ENV['APP_ENV'] = 'testing';
+        $_SERVER['APP_ENV'] = 'development';
+
+        self::assertSame(Environment::Testing, Environment::fromGlobals());
+    }
+
+    #[Test]
     public function from_globals_defaults_to_production_when_unset(): void
     {
-        unset($_ENV['APP_ENV']);
-
         self::assertSame(Environment::Production, Environment::fromGlobals());
     }
 
@@ -52,8 +75,19 @@ final class EnvironmentTest extends TestCase
         self::assertSame(Environment::Production, Environment::fromGlobals());
     }
 
+    protected function setUp(): void
+    {
+        self::clearAppEnv();
+    }
+
     protected function tearDown(): void
     {
-        unset($_ENV['APP_ENV']);
+        self::clearAppEnv();
+    }
+
+    private static function clearAppEnv(): void
+    {
+        unset($_ENV['APP_ENV'], $_SERVER['APP_ENV']);
+        putenv('APP_ENV');
     }
 }

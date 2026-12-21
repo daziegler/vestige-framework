@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Vestige\Tests\Http;
 
-use League\Container\Container as LeagueContainer;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,7 +24,7 @@ final class RouterTest extends TestCase
     #[Test]
     public function matched_route_returns_controller_response(): void
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $container->register(HelloController::class);
 
         $routes = new RouteCollection([
@@ -43,7 +42,7 @@ final class RouterTest extends TestCase
     #[Test]
     public function route_vars_become_request_attributes(): void
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $container->register(NameEchoController::class);
 
         $routes = new RouteCollection([
@@ -60,7 +59,7 @@ final class RouterTest extends TestCase
     #[Test]
     public function unmatched_path_throws_not_found(): void
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $routes = new RouteCollection();
         $router = new Router($container, new FastRouteDispatcher($routes));
 
@@ -71,7 +70,7 @@ final class RouterTest extends TestCase
     #[Test]
     public function wrong_method_throws_method_not_allowed_with_allowed_methods(): void
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $container->register(HelloController::class);
 
         $routes = new RouteCollection([

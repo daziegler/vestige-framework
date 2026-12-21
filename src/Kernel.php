@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Vestige;
 
 use Dotenv\Dotenv;
-use League\Container\Container as LeagueContainer;
-use League\Container\ReflectionContainer;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -35,7 +33,6 @@ final class Kernel implements RequestHandlerInterface
      */
     public function __construct(
         private readonly string $basePath,
-        private readonly Environment $env = Environment::Production,
         private readonly array $providers = [],
     ) {}
 
@@ -58,13 +55,9 @@ final class Kernel implements RequestHandlerInterface
 
     private function initContainer(): void
     {
-        $league = new LeagueContainer();
-        $league->defaultToShared();
-        $league->delegate(new ReflectionContainer(cacheResolutions: true));
-
-        $this->container = new Container($league);
+        $this->container = new Container();
         $this->container->bind(Config::class, $this->config);
-        $this->container->bind(Environment::class, $this->env);
+        $this->container->bind(Environment::class, Environment::fromGlobals());
 
         $psr17 = new Psr17Factory();
         $this->container->bind(ResponseFactoryInterface::class, $psr17);

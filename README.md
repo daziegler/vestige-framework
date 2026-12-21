@@ -20,7 +20,7 @@ Until the package is published on Packagist, add the repository to your `compose
         { "type": "vcs", "url": "https://github.com/daziegler/vestige-framework" }
     ],
     "require": {
-        "vestige/kernel": "dev-main"
+        "vestige/kernel": "^2.0"
     }
 }
 ```
@@ -38,7 +38,6 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7Server\ServerRequestCreator;
-use Vestige\Environment;
 use Vestige\Http\ResponseEmitter;
 use Vestige\Kernel;
 
@@ -47,10 +46,7 @@ require __DIR__ . '/../vendor/autoload.php';
 $psr17 = new Psr17Factory();
 $request = new ServerRequestCreator($psr17, $psr17, $psr17, $psr17)->fromGlobals();
 
-$kernel = new Kernel(
-    basePath: dirname(__DIR__),
-    env: Environment::tryFrom($_ENV['APP_ENV'] ?? '') ?? Environment::Production,
-);
+$kernel = new Kernel(dirname(__DIR__));
 $kernel->boot();
 $response = $kernel->handle($request);
 
@@ -110,12 +106,10 @@ use Vestige\Http\Error\ErrorHandlerMiddleware;
 use Vestige\Http\Error\ProdErrorProvider;
 use Vestige\Log\LoggingProvider;
 
-$env = Environment::tryFrom($_ENV['APP_ENV'] ?? '') ?? Environment::Production;
-
 return [
     'providers' => [
         LoggingProvider::class,
-        match ($env) {
+        match (Environment::fromGlobals()) {
             Environment::Development => DevErrorProvider::class,
             default => ProdErrorProvider::class,
         },
@@ -129,13 +123,15 @@ return [
 ];
 ```
 
+`APP_ENV` (`development`, `production`, `testing`) comes from the environment or `.env`; a real environment variable wins. `boot()` loads `.env` first, then config files and the container's `Environment` binding both read it through `Environment::fromGlobals()`. Unset or unknown values mean `production`.
+
 Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddleware` first so it catches failures from every later middleware. With `SessionMiddleware` after it, session writes from a request that throws are discarded.
 
 ## Features
 
 - `Vestige\Kernel` — explicit `boot()`, PSR-15 `RequestHandlerInterface`, no global state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
 - `Vestige\Config\Config` — dotenv + PHP arrays, dot-notation access, `get()` strict vs `getOr()` fallback.
-- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request only when each request boots its own kernel. `bind()` and `register()` throw on an id that is already bound; `replace()` overrides an existing binding and throws on an unbound one.
+- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring by type, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request only when each request boots its own kernel. `bind($id, Foo::class)` resolves `Foo` through the container; `register(Foo::class)` autowires it. `bind()` and `register()` throw on an id that is already bound; `replace()` overrides an existing binding and throws on an unbound one, including an autowired class nobody bound.
 - `Vestige\Container\ServiceProviderInterface` — Vestige-native: `register(ContainerInterface): void`.
 - `Vestige\Http\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
 - `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
