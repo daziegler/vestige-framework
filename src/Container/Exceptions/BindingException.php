@@ -21,4 +21,12 @@ final class BindingException extends LogicException implements ContainerExceptio
             $id,
         ));
     }
+
+    public static function notInstantiable(string $class): self
+    {
+        return new self(sprintf(
+            '%s is not an instantiable class, so it cannot be bound to itself. Bind it to a class or a closure.',
+            $class,
+        ));
+    }
 }

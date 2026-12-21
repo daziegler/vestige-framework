@@ -8,6 +8,7 @@ use League\Container\Container as LeagueContainer;
 use League\Container\Definition\DefinitionInterface as LeagueDefinitionInterface;
 use League\Container\Exception\NotFoundException;
 use League\Container\ReflectionContainer;
+use ReflectionClass;
 use Vestige\Container\Exceptions\BindingException;
 
 final readonly class Container implements ContainerInterface
@@ -82,6 +83,20 @@ final readonly class Container implements ContainerInterface
             return $concrete;
         }
 
+        $this->assertInstantiable($concrete);
+
         return fn(): mixed => $this->autowirer->get($concrete);
+    }
+
+    private function assertInstantiable(string $class): void
+    {
+        if (class_exists($class) === false) {
+            throw BindingException::notInstantiable($class);
+        }
+
+        $reflection = new ReflectionClass($class);
+        if ($reflection->isInstantiable() === false) {
+            throw BindingException::notInstantiable($class);
+        }
     }
 }

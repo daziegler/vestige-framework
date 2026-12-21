@@ -7,9 +7,9 @@ namespace Vestige\Tests\Container;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\NotFoundExceptionInterface;
 use Vestige\Container\Container;
 use Vestige\Container\Exceptions\BindingException;
+use Vestige\Tests\Container\Fixtures\AbstractService;
 use Vestige\Tests\Container\Fixtures\DependentService;
 use Vestige\Tests\Container\Fixtures\ServiceInterface;
 use Vestige\Tests\Container\Fixtures\SimpleService;
@@ -40,13 +40,30 @@ final class ContainerTest extends TestCase
     }
 
     #[Test]
-    public function register_fails_on_resolution_for_a_non_class(): void
+    public function register_throws_for_an_interface(): void
     {
         $container = new Container();
-        $container->register('not.a.class');
 
-        $this->expectException(NotFoundExceptionInterface::class);
-        $container->get('not.a.class');
+        $this->expectException(BindingException::class);
+        $container->register(ServiceInterface::class);
+    }
+
+    #[Test]
+    public function register_throws_for_an_abstract_class(): void
+    {
+        $container = new Container();
+
+        $this->expectException(BindingException::class);
+        $container->register(AbstractService::class);
+    }
+
+    #[Test]
+    public function binding_a_non_class_to_itself_throws(): void
+    {
+        $container = new Container();
+
+        $this->expectException(BindingException::class);
+        $container->bind('not.a.class', 'not.a.class');
     }
 
     #[Test]
