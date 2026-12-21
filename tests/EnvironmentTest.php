@@ -8,10 +8,15 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Environment;
+use Vestige\Exceptions\EnvironmentException;
+use Vestige\Tests\Fixtures\AppEnvSnapshot;
 
 #[CoversClass(Environment::class)]
+#[CoversClass(EnvironmentException::class)]
 final class EnvironmentTest extends TestCase
 {
+    private AppEnvSnapshot $appEnvSnapshot;
+
     #[Test]
     public function cases_have_expected_string_values(): void
     {
@@ -54,40 +59,47 @@ final class EnvironmentTest extends TestCase
     }
 
     #[Test]
-    public function from_globals_defaults_to_production_when_unset(): void
+    public function from_globals_throws_when_unset(): void
     {
-        self::assertSame(Environment::Production, Environment::fromGlobals());
+        $this->expectException(EnvironmentException::class);
+        Environment::fromGlobals();
     }
 
     #[Test]
-    public function from_globals_defaults_to_production_for_unknown_values(): void
+    public function from_globals_throws_for_unknown_values(): void
     {
         $_ENV['APP_ENV'] = 'staging';
 
-        self::assertSame(Environment::Production, Environment::fromGlobals());
+        $this->expectException(EnvironmentException::class);
+        Environment::fromGlobals();
     }
 
     #[Test]
-    public function from_globals_defaults_to_production_for_non_string_values(): void
+    public function from_globals_throws_for_an_empty_value(): void
+    {
+        $_ENV['APP_ENV'] = '';
+
+        $this->expectException(EnvironmentException::class);
+        Environment::fromGlobals();
+    }
+
+    #[Test]
+    public function from_globals_throws_for_non_string_values(): void
     {
         $_ENV['APP_ENV'] = ['not', 'a', 'string'];
 
-        self::assertSame(Environment::Production, Environment::fromGlobals());
+        $this->expectException(EnvironmentException::class);
+        Environment::fromGlobals();
     }
 
     protected function setUp(): void
     {
-        self::clearAppEnv();
+        $this->appEnvSnapshot = AppEnvSnapshot::take();
+        AppEnvSnapshot::clear();
     }
 
     protected function tearDown(): void
     {
-        self::clearAppEnv();
-    }
-
-    private static function clearAppEnv(): void
-    {
-        unset($_ENV['APP_ENV'], $_SERVER['APP_ENV']);
-        putenv('APP_ENV');
+        $this->appEnvSnapshot->restore();
     }
 }

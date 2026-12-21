@@ -9,10 +9,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Kernel;
+use Vestige\Tests\Fixtures\AppEnvSnapshot;
 
 #[CoversClass(Kernel::class)]
 final class KernelEnvironmentTest extends TestCase
 {
+    private AppEnvSnapshot $appEnvSnapshot;
+
     #[Test]
     public function environment_is_resolved_after_loading_dot_env(): void
     {
@@ -26,17 +29,12 @@ final class KernelEnvironmentTest extends TestCase
 
     protected function setUp(): void
     {
-        self::clearAppEnv();
+        $this->appEnvSnapshot = AppEnvSnapshot::take();
+        AppEnvSnapshot::clear();
     }
 
     protected function tearDown(): void
     {
-        self::clearAppEnv();
-    }
-
-    private static function clearAppEnv(): void
-    {
-        unset($_ENV['APP_ENV'], $_SERVER['APP_ENV']);
-        putenv('APP_ENV');
+        $this->appEnvSnapshot->restore();
     }
 }

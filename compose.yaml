@@ -9,6 +9,8 @@ services:
     volumes:
       - .:/app
     working_dir: /app
+    environment:
+      APP_ENV: development
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
