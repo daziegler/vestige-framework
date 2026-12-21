@@ -12,41 +12,45 @@ use Vestige\Container\Exceptions\BindingException;
 
 final readonly class Container implements ContainerInterface
 {
+    private const int REFLECTION_MODE = ReflectionContainer::AUTO_WIRING;
+
+    private LeagueContainer $leagueContainer;
     private ReflectionContainer $autowirer;
 
-    public function __construct(private LeagueContainer $delegate)
+    public function __construct()
     {
-        $this->autowirer = new ReflectionContainer(mode: ReflectionContainer::AUTO_WIRING);
-        $this->autowirer->setContainer($delegate);
+        $this->leagueContainer = new LeagueContainer(defaultToShared: true);
+        $this->leagueContainer->delegate(new ReflectionContainer(cacheResolutions: true, mode: self::REFLECTION_MODE));
+
+        $this->autowirer = new ReflectionContainer(cacheResolutions: false, mode: self::REFLECTION_MODE);
+        $this->autowirer->setContainer($this->leagueContainer);
     }
 
     public function get(string $id): mixed
     {
-        return $this->delegate->get($id);
+        return $this->leagueContainer->get($id);
     }
 
     public function has(string $id): bool
     {
-        return $this->delegate->has($id);
+        return $this->leagueContainer->has($id);
     }
 
-    public function register(string $class): DefinitionInterface
+    public function register(string $class): void
     {
-        return $this->bind($class, $class);
+        $this->bind($class, $class);
     }
 
-    public function bind(string $id, string|object|callable $concrete): DefinitionInterface
+    public function bind(string $id, string|object|callable $concrete): void
     {
         if ($this->definitionFor($id) !== null) {
             throw BindingException::alreadyBound($id);
         }
 
-        $leagueDefinition = $this->delegate->add($id, $this->autowired($id, $concrete));
-
-        return new Definition($leagueDefinition);
+        $this->leagueContainer->add($id, $this->autowired($id, $concrete));
     }
 
-    public function replace(string $id, string|object|callable $concrete): DefinitionInterface
+    public function replace(string $id, string|object|callable $concrete): void
     {
         $leagueDefinition = $this->definitionFor($id);
         if ($leagueDefinition === null) {
@@ -54,8 +58,6 @@ final readonly class Container implements ContainerInterface
         }
 
         $leagueDefinition->setConcrete($this->autowired($id, $concrete));
-
-        return new Definition($leagueDefinition);
     }
 
     /**
@@ -64,14 +66,15 @@ final readonly class Container implements ContainerInterface
     private function definitionFor(string $id): ?LeagueDefinitionInterface
     {
         try {
-            return $this->delegate->extend($id);
+            return $this->leagueContainer->extend($id);
         } catch (NotFoundException) {
             return null;
         }
     }
 
     /**
-     * League builds a class bound to its own id without autowiring.
+     * League builds a class bound to its own id without autowiring. The autowirer doesn't cache, so a replaced
+     * binding builds a fresh instance.
      */
     private function autowired(string $id, string|object|callable $concrete): string|object|callable
     {

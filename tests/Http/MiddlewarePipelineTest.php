@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Vestige\Tests\Http;
 
-use League\Container\Container as LeagueContainer;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,7 +21,7 @@ final class MiddlewarePipelineTest extends TestCase
     #[Test]
     public function empty_pipeline_returns_final_handlers_response(): void
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $finalHandler = new HelloController();
         $pipeline = new MiddlewarePipeline($container, [], $finalHandler);
 
@@ -36,7 +35,7 @@ final class MiddlewarePipelineTest extends TestCase
     #[Test]
     public function single_middleware_processes_response(): void
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $container->register(HeaderAddingMiddleware::class);
 
         $pipeline = new MiddlewarePipeline(
@@ -54,7 +53,7 @@ final class MiddlewarePipelineTest extends TestCase
     #[Test]
     public function short_circuit_middleware_prevents_resolution_of_later_middleware(): void
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $container->register(ShortCircuitMiddleware::class);
         $container->register(ThrowingMiddleware::class);
 

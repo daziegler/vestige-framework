@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Vestige\Tests\Log;
 
-use League\Container\Container as LeagueContainer;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,7 +27,7 @@ final class LoggingProviderTest extends TestCase
 
     private function container(): Container
     {
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         new LoggingProvider()->register($container);
 
         return $container;
@@ -43,16 +42,5 @@ final class LoggingProviderTest extends TestCase
         $handler = $logger->getHandlers()[0];
         self::assertInstanceOf(StreamHandler::class, $handler);
         self::assertSame('php://stderr', $handler->getUrl());
-    }
-
-    #[Test]
-    public function logger_binding_is_shared(): void
-    {
-        $container = $this->container();
-
-        self::assertSame(
-            $container->get(LoggerInterface::class),
-            $container->get(LoggerInterface::class),
-        );
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Vestige\Tests\Http\Error;
 
-use League\Container\Container as LeagueContainer;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -42,7 +41,7 @@ final class ErrorProviderTest extends TestCase
     private function containerWith(ServiceProviderInterface $provider): Container
     {
         $factory = new Psr17Factory();
-        $container = new Container(new LeagueContainer());
+        $container = new Container();
         $container->bind(ResponseFactoryInterface::class, $factory);
         $container->bind(StreamFactoryInterface::class, $factory);
 

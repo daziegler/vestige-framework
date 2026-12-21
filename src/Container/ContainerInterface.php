@@ -15,9 +15,9 @@ interface ContainerInterface extends PsrContainerInterface
      */
     public function get(string $id): mixed;
 
-    public function register(string $class): DefinitionInterface;
+    public function register(string $class): void;
 
-    public function bind(string $id, string|object|callable $concrete): DefinitionInterface;
+    public function bind(string $id, string|object|callable $concrete): void;
 
-    public function replace(string $id, string|object|callable $concrete): DefinitionInterface;
+    public function replace(string $id, string|object|callable $concrete): void;
 }
