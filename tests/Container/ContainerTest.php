@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace Vestige\Tests\Container;
 
 use League\Container\Container as LeagueContainer;
+use League\Container\ReflectionContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Container\Container;
 use Vestige\Container\Definition;
+use Vestige\Container\Exceptions\BindingException;
 use Vestige\Tests\Container\Fixtures\SimpleService;
 use Vestige\Tests\Container\Fixtures\SimpleServiceProvider;
 
 #[CoversClass(Container::class)]
 #[CoversClass(Definition::class)]
+#[CoversClass(BindingException::class)]
 final class ContainerTest extends TestCase
 {
     #[Test]
@@ -65,5 +68,87 @@ final class ContainerTest extends TestCase
         new SimpleServiceProvider()->register($container);
 
         self::assertInstanceOf(SimpleService::class, $container->get(SimpleService::class));
+    }
+
+    #[Test]
+    public function bind_throws_when_id_is_already_bound(): void
+    {
+        $container = new Container(new LeagueContainer());
+        $container->bind('service', new SimpleService());
+
+        $this->expectException(BindingException::class);
+        $container->bind('service', new SimpleService());
+    }
+
+    #[Test]
+    public function register_throws_when_class_is_already_bound(): void
+    {
+        $container = new Container(new LeagueContainer());
+        $container->bind(SimpleService::class, new SimpleService());
+
+        $this->expectException(BindingException::class);
+        $container->register(SimpleService::class);
+    }
+
+    #[Test]
+    public function binding_an_autowirable_class_is_not_a_duplicate(): void
+    {
+        $container = $this->autowiringContainer();
+        $instance = new SimpleService();
+
+        $container->bind(SimpleService::class, $instance);
+
+        self::assertSame($instance, $container->get(SimpleService::class));
+    }
+
+    #[Test]
+    public function replace_swaps_the_bound_concrete(): void
+    {
+        $container = new Container(new LeagueContainer());
+        $replacement = new SimpleService();
+        $container->bind('service', new SimpleService());
+
+        $container->replace('service', $replacement);
+
+        self::assertSame($replacement, $container->get('service'));
+    }
+
+    #[Test]
+    public function replace_discards_an_already_resolved_shared_instance(): void
+    {
+        $container = new Container(new LeagueContainer());
+        $replacement = new SimpleService();
+        $container->bind('service', static fn(): SimpleService => new SimpleService())->shared();
+        $container->get('service');
+
+        $container->replace('service', $replacement);
+
+        self::assertSame($replacement, $container->get('service'));
+    }
+
+    #[Test]
+    public function replace_throws_when_id_is_not_bound(): void
+    {
+        $container = new Container(new LeagueContainer());
+
+        $this->expectException(BindingException::class);
+        $container->replace('service', new SimpleService());
+    }
+
+    #[Test]
+    public function replace_throws_for_an_autowirable_class_that_is_not_bound(): void
+    {
+        $container = $this->autowiringContainer();
+
+        $this->expectException(BindingException::class);
+        $container->replace(SimpleService::class, new SimpleService());
+    }
+
+    private function autowiringContainer(): Container
+    {
+        $league = new LeagueContainer();
+        $league->delegate(new ReflectionContainer());
+
+        return new Container($league);
     }
 }

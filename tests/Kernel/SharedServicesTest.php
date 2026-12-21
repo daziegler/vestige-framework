@@ -8,7 +8,9 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Vestige\Container\ServiceProviderInterface;
 use Vestige\Kernel;
+use Vestige\Tests\Kernel\Fixtures\ClosureProbeReplacingProvider;
 
 #[CoversClass(Kernel::class)]
 final class SharedServicesTest extends TestCase
@@ -25,9 +27,15 @@ final class SharedServicesTest extends TestCase
         self::assertSame('same', $this->bodyOf('/closure'));
     }
 
-    private function bodyOf(string $path): string
+    #[Test]
+    public function replaced_bindings_stay_shared(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/shared-app');
+        self::assertSame('same', $this->bodyOf('/closure', new ClosureProbeReplacingProvider()));
+    }
+
+    private function bodyOf(string $path, ServiceProviderInterface ...$providers): string
+    {
+        $kernel = new Kernel(__DIR__ . '/apps/shared-app', providers: array_values($providers));
         $kernel->boot();
 
         $request = new Psr17Factory()->createServerRequest('GET', $path);

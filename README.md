@@ -133,9 +133,9 @@ Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddlewa
 
 ## Features
 
-- `Vestige\Kernel` — explicit `boot()`, PSR-15 `RequestHandlerInterface`, no global state, no facades.
+- `Vestige\Kernel` — explicit `boot()`, PSR-15 `RequestHandlerInterface`, no global state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
 - `Vestige\Config\Config` — dotenv + PHP arrays, dot-notation access, `get()` strict vs `getOr()` fallback.
-- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request only when each request boots its own kernel.
+- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request only when each request boots its own kernel. `bind()` and `register()` throw on an id that is already bound; `replace()` overrides an existing binding and throws on an unbound one.
 - `Vestige\Container\ServiceProviderInterface` — Vestige-native: `register(ContainerInterface): void`.
 - `Vestige\Http\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
 - `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Vestige\Container;
 
 use League\Container\Container as LeagueContainer;
+use League\Container\Definition\DefinitionInterface as LeagueDefinitionInterface;
+use League\Container\Exception\NotFoundException;
+use Vestige\Container\Exceptions\BindingException;
 
 final readonly class Container implements ContainerInterface
 {
@@ -22,6 +25,10 @@ final readonly class Container implements ContainerInterface
 
     public function register(string $class): DefinitionInterface
     {
+        if ($this->definitionFor($class) !== null) {
+            throw BindingException::alreadyBound($class);
+        }
+
         $leagueDefinition = $this->delegate->add($class);
 
         return new Definition($leagueDefinition);
@@ -29,8 +36,36 @@ final readonly class Container implements ContainerInterface
 
     public function bind(string $id, string|object|callable $concrete): DefinitionInterface
     {
+        if ($this->definitionFor($id) !== null) {
+            throw BindingException::alreadyBound($id);
+        }
+
         $leagueDefinition = $this->delegate->add($id, $concrete);
 
         return new Definition($leagueDefinition);
+    }
+
+    public function replace(string $id, string|object|callable $concrete): DefinitionInterface
+    {
+        $leagueDefinition = $this->definitionFor($id);
+        if ($leagueDefinition === null) {
+            throw BindingException::notBound($id);
+        }
+
+        $leagueDefinition->setConcrete($concrete);
+
+        return new Definition($leagueDefinition);
+    }
+
+    /**
+     * Not has(): that also asks the reflection delegate, which claims every existing class.
+     */
+    private function definitionFor(string $id): ?LeagueDefinitionInterface
+    {
+        try {
+            return $this->delegate->extend($id);
+        } catch (NotFoundException) {
+            return null;
+        }
     }
 }

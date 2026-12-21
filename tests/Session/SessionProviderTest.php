@@ -6,6 +6,7 @@ namespace Vestige\Tests\Session;
 
 use DateTimeImmutable;
 use League\Container\Container as LeagueContainer;
+use League\Container\ReflectionContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -68,5 +69,19 @@ final class SessionProviderTest extends TestCase
         new SessionProvider()->register($container);
 
         self::assertSame($clock, $container->get(ClockInterface::class));
+    }
+
+    #[Test]
+    public function binds_the_default_clock_when_the_reflection_delegate_is_attached(): void
+    {
+        $league = new LeagueContainer();
+        $league->delegate(new ReflectionContainer());
+
+        $container = new Container($league);
+        $container->bind(Config::class, new Config([]));
+
+        new SessionProvider()->register($container);
+
+        self::assertInstanceOf(SystemClock::class, $container->get(ClockInterface::class));
     }
 }

@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Vestige\Container\Exceptions;
+
+use LogicException;
+use Psr\Container\ContainerExceptionInterface;
+
+final class BindingException extends LogicException implements ContainerExceptionInterface
+{
+    public static function alreadyBound(string $id): self
+    {
+        return new self(sprintf('%s is already bound. Use replace() to override it.', $id));
+    }
+
+    public static function notBound(string $id): self
+    {
+        return new self(sprintf('%s is not bound, so there is nothing to replace. Use bind() instead.', $id));
+    }
+}
