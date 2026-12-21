@@ -20,7 +20,7 @@ Until the package is published on Packagist, add the repository to your `compose
         { "type": "vcs", "url": "https://github.com/daziegler/vestige-framework" }
     ],
     "require": {
-        "vestige/kernel": "dev-main"
+        "vestige/kernel": "^2.0"
     }
 }
 ```
