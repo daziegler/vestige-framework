@@ -40,7 +40,7 @@ final class ErrorHandlingIntegrationTest extends TestCase
 
     private function bootedKernel(): Kernel
     {
-        $kernel = new Kernel(__DIR__ . '/apps/error-app', providers: []);
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/error-app', providers: []);
         $kernel->boot();
 
         return $kernel;

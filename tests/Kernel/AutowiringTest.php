@@ -31,7 +31,7 @@ final class AutowiringTest extends TestCase
 
     private function bodyOf(string $path, ServiceProviderInterface ...$providers): string
     {
-        $kernel = new Kernel(__DIR__ . '/apps/autowiring-app', providers: array_values($providers));
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/autowiring-app', providers: array_values($providers));
         $kernel->boot();
 
         $request = new Psr17Factory()->createServerRequest('GET', $path);
