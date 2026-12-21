@@ -4,7 +4,7 @@ A tiny SOLID PHP framework. Built for PHP 8.5+.
 
 ## Status
 
-In development, pre-1.0. APIs may change without notice.
+Stable. Follows [Semantic Versioning](https://semver.org/).
 
 ## Installation
 
@@ -129,13 +129,13 @@ return [
 ];
 ```
 
-Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddleware` first so it catches failures from every later middleware. With `SessionMiddleware` after it, session writes from a failed request are discarded.
+Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddleware` first so it catches failures from every later middleware. With `SessionMiddleware` after it, session writes from a request that throws are discarded.
 
 ## Features
 
 - `Vestige\Kernel` — explicit `boot()`, PSR-15 `RequestHandlerInterface`, no global state, no facades.
 - `Vestige\Config\Config` — dotenv + PHP arrays, dot-notation access, `get()` strict vs `getOr()` fallback.
-- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request.
+- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request only when each request boots its own kernel.
 - `Vestige\Container\ServiceProviderInterface` — Vestige-native: `register(ContainerInterface): void`.
 - `Vestige\Http\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
 - `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
