@@ -60,7 +60,7 @@ final class Kernel implements RequestHandlerInterface
     {
         $league = new LeagueContainer();
         $league->defaultToShared();
-        $league->delegate(new ReflectionContainer(cacheResolutions: true));
+        $league->delegate(new ReflectionContainer(cacheResolutions: true, mode: ReflectionContainer::AUTO_WIRING));
 
         $this->container = new Container($league);
         $this->container->bind(Config::class, $this->config);
