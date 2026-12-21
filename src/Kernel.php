@@ -55,7 +55,8 @@ final class Kernel implements RequestHandlerInterface
     private function initContainer(): void
     {
         $league = new LeagueContainer();
-        $league->delegate(new ReflectionContainer());
+        $league->defaultToShared();
+        $league->delegate(new ReflectionContainer(cacheResolutions: true));
 
         $this->container = new Container($league);
         $this->container->bind(Config::class, $this->config);

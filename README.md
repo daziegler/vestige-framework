@@ -17,7 +17,7 @@ Until the package is published on Packagist, add the repository to your `compose
 ```json
 {
     "repositories": [
-        { "type": "vcs", "url": "https://github.com/daziegler/vestige" }
+        { "type": "vcs", "url": "https://github.com/daziegler/vestige-framework" }
     ],
     "require": {
         "vestige/kernel": "dev-main"
@@ -129,11 +129,13 @@ return [
 ];
 ```
 
+Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddleware` first so it catches failures from every later middleware. With `SessionMiddleware` after it, session writes from a failed request are discarded.
+
 ## Features
 
 - `Vestige\Kernel` — explicit `boot()`, PSR-15 `RequestHandlerInterface`, no global state, no facades.
 - `Vestige\Config\Config` — dotenv + PHP arrays, dot-notation access, `get()` strict vs `getOr()` fallback.
-- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring, generic typed `get()`.
+- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request.
 - `Vestige\Container\ServiceProviderInterface` — Vestige-native: `register(ContainerInterface): void`.
 - `Vestige\Http\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
 - `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
@@ -143,6 +145,7 @@ return [
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.
 - `Vestige\Log\LoggingProvider` — PSR-3 `LoggerInterface` via Monolog, stderr stream handler.
+- `Vestige\Session\*` — `SessionProvider` + `SessionMiddleware`, cookie-based IDs, file or in-memory storage behind `SessionStorageInterface`.
 
 ## Development
 
