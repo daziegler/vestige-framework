@@ -12,6 +12,8 @@ use PHPUnit\Framework\TestCase;
 use Vestige\Container\Container;
 use Vestige\Container\Definition;
 use Vestige\Container\Exceptions\BindingException;
+use Vestige\Tests\Container\Fixtures\DependentService;
+use Vestige\Tests\Container\Fixtures\ServiceInterface;
 use Vestige\Tests\Container\Fixtures\SimpleService;
 use Vestige\Tests\Container\Fixtures\SimpleServiceProvider;
 
@@ -99,6 +101,26 @@ final class ContainerTest extends TestCase
         $container->bind(SimpleService::class, $instance);
 
         self::assertSame($instance, $container->get(SimpleService::class));
+    }
+
+    #[Test]
+    public function binding_an_id_to_a_class_autowires_the_class(): void
+    {
+        $container = $this->autowiringContainer();
+        $container->bind(ServiceInterface::class, DependentService::class);
+
+        self::assertInstanceOf(DependentService::class, $container->get(ServiceInterface::class));
+    }
+
+    #[Test]
+    public function binding_an_id_to_a_class_resolves_through_the_class_binding(): void
+    {
+        $container = $this->autowiringContainer();
+        $instance = new SimpleService();
+        $container->bind(SimpleService::class, $instance);
+        $container->bind(ServiceInterface::class, SimpleService::class);
+
+        self::assertSame($instance, $container->get(ServiceInterface::class));
     }
 
     #[Test]
