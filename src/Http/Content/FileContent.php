@@ -26,7 +26,7 @@ final readonly class FileContent implements ContentInterface
     {
         $handle = false;
         if (is_file($path) && is_readable($path)) {
-            $handle = fopen($path, self::READ_MODE);
+            $handle = @fopen($path, self::READ_MODE);
         }
 
         $stat = false;

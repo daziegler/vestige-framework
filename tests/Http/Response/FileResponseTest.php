@@ -12,6 +12,8 @@ use Vestige\Http\Content\FileContent;
 use Vestige\Http\Exceptions\ReservedHeaderException;
 use Vestige\Http\Response\ContentDisposition;
 use Vestige\Http\Response\FileResponse;
+use Vestige\Tests\Fixtures\UnopenableFiles;
+use Vestige\Tests\Fixtures\WithPhpErrorHandler;
 
 #[CoversClass(FileResponse::class)]
 #[CoversClass(FileContent::class)]
@@ -109,6 +111,18 @@ final class FileResponseTest extends TestCase
     }
 
     #[Test]
+    public function rejects_a_file_that_cannot_be_opened_while_php_errors_throw(): void
+    {
+        $this->expectException(UnreadableFileException::class);
+
+        WithPhpErrorHandler::run(static fn(): FileResponse => new FileResponse(
+            path: UnopenableFiles::DIRECTORY . '/hello.txt',
+            contentType: 'text/plain',
+            disposition: ContentDisposition::attachment('hello.txt'),
+        ));
+    }
+
+    #[Test]
     public function rejects_a_content_disposition_in_the_headers(): void
     {
         $this->expectException(ReservedHeaderException::class);
@@ -119,6 +133,16 @@ final class FileResponseTest extends TestCase
             disposition: ContentDisposition::attachment('hello.txt'),
             headers: ['content-disposition' => 'inline'],
         );
+    }
+
+    public static function setUpBeforeClass(): void
+    {
+        UnopenableFiles::register();
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        UnopenableFiles::unregister();
     }
 
     protected function setUp(): void
