@@ -24,7 +24,7 @@ final readonly class FileSessionStorage implements SessionStorageInterface
             return null;
         }
 
-        $raw = file_get_contents($path);
+        $raw = @file_get_contents($path);
         if ($raw === false) {
             return null;
         }
@@ -53,13 +53,13 @@ final readonly class FileSessionStorage implements SessionStorageInterface
             throw SessionStorageException::writeFailed($path);
         }
 
-        $tmp = tempnam($this->dir, 'tmp');
-        if ($tmp === false || file_put_contents($tmp, $json) === false) {
+        $tmp = @tempnam($this->dir, 'tmp');
+        if ($tmp === false || @file_put_contents($tmp, $json) === false) {
             throw SessionStorageException::writeFailed($path);
         }
 
-        touch($tmp, $this->clock->now()->getTimestamp());
-        if (rename($tmp, $path) === false) {
+        @touch($tmp, $this->clock->now()->getTimestamp());
+        if (@rename($tmp, $path) === false) {
             $this->removeIfExists($tmp);
 
             throw SessionStorageException::writeFailed($path);
@@ -73,7 +73,7 @@ final readonly class FileSessionStorage implements SessionStorageInterface
             return;
         }
 
-        touch($path, $this->clock->now()->getTimestamp());
+        @touch($path, $this->clock->now()->getTimestamp());
     }
 
     public function destroy(string $id): void

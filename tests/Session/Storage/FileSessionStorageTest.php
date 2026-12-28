@@ -12,6 +12,8 @@ use Vestige\Session\Exceptions\SessionStorageException;
 use Vestige\Session\Storage\FileSessionStorage;
 use Vestige\Session\Storage\SessionStorageInterface;
 use Vestige\Tests\Clock\Fixtures\FrozenClock;
+use Vestige\Tests\Fixtures\UnopenableFiles;
+use Vestige\Tests\Fixtures\WithPhpErrorHandler;
 
 #[CoversClass(FileSessionStorage::class)]
 final class FileSessionStorageTest extends SessionStorageContractTestCase
@@ -33,11 +35,27 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
             return;
         }
 
-        foreach (glob($this->dir . '/*') ?: [] as $file) {
-            unlink($file);
+        foreach (glob($this->dir . '/*') ?: [] as $path) {
+            if (is_dir($path)) {
+                rmdir($path);
+
+                continue;
+            }
+
+            unlink($path);
         }
 
         rmdir($this->dir);
+    }
+
+    public static function setUpBeforeClass(): void
+    {
+        UnopenableFiles::register();
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        UnopenableFiles::unregister();
     }
 
     #[Test]
@@ -125,5 +143,47 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
         $storage->gc();
 
         self::assertDirectoryDoesNotExist($this->dir . '/missing');
+    }
+
+    #[Test]
+    public function file_that_cannot_be_opened_reads_as_null_while_php_errors_throw(): void
+    {
+        $storage = new FileSessionStorage(UnopenableFiles::DIRECTORY, $this->clock);
+
+        $data = WithPhpErrorHandler::run(static fn(): ?array => $storage->read(self::ID));
+
+        self::assertNull($data);
+    }
+
+    #[Test]
+    public function touch_ignores_a_file_it_cannot_change_while_php_errors_throw(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $storage = new FileSessionStorage(UnopenableFiles::DIRECTORY, $this->clock);
+
+        WithPhpErrorHandler::run(static fn() => $storage->touch(self::ID));
+    }
+
+    #[Test]
+    public function directory_that_refuses_new_files_throws_a_storage_exception_while_php_errors_throw(): void
+    {
+        $storage = new FileSessionStorage(UnopenableFiles::DIRECTORY, $this->clock);
+
+        $this->expectException(SessionStorageException::class);
+
+        WithPhpErrorHandler::run(static fn() => $storage->write(self::ID, ['user' => 42], 100));
+    }
+
+    #[Test]
+    public function failed_rename_throws_a_storage_exception_and_leaves_no_temp_file_while_php_errors_throw(): void
+    {
+        mkdir($this->dir . '/' . self::ID, 0700, true);
+
+        try {
+            WithPhpErrorHandler::run(fn() => $this->storage->write(self::ID, ['user' => 42], 100));
+            self::fail('The failed rename was not reported.');
+        } catch (SessionStorageException) {
+            self::assertSame([$this->dir . '/' . self::ID], glob($this->dir . '/*'));
+        }
     }
 }
