@@ -12,7 +12,7 @@ abstract class HttpException extends RuntimeException implements HttpStatusExcep
 {
     /**
      * @param array<string, string> $headers
-     * @throws NotAnErrorStatusException when $status is not 4xx or 5xx
+     * @throws UnexpectedStatusException when $status is not 4xx or 5xx
      */
     public function __construct(
         private readonly HttpStatus $status,
@@ -21,7 +21,7 @@ abstract class HttpException extends RuntimeException implements HttpStatusExcep
         private readonly array $headers = [],
     ) {
         if ($status->isError() === false) {
-            throw NotAnErrorStatusException::forStatus($status);
+            throw UnexpectedStatusException::notAnError($status);
         }
 
         parent::__construct(

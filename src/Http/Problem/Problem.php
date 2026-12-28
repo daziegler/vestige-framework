@@ -6,15 +6,15 @@ namespace Vestige\Http\Problem;
 
 use Psr\Http\Message\ServerRequestInterface;
 use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
-use Vestige\Http\Exceptions\NotAnErrorStatusException;
 use Vestige\Http\Exceptions\PublicMessageInterface;
+use Vestige\Http\Exceptions\UnexpectedStatusException;
 use Vestige\Http\HttpStatus;
 
 final readonly class Problem
 {
     /**
      * @param array<string, mixed> $extensions
-     * @throws NotAnErrorStatusException when $status is not 4xx or 5xx
+     * @throws UnexpectedStatusException when $status is not 4xx or 5xx
      */
     public function __construct(
         private HttpStatus $status,
@@ -25,12 +25,12 @@ final readonly class Problem
         private array $extensions = [],
     ) {
         if ($status->isError() === false) {
-            throw NotAnErrorStatusException::forStatus($status);
+            throw UnexpectedStatusException::notAnError($status);
         }
     }
 
     /**
-     * @throws NotAnErrorStatusException when $status is not 4xx or 5xx
+     * @throws UnexpectedStatusException when $status is not 4xx or 5xx
      */
     public static function forStatus(HttpStatus $status): self
     {

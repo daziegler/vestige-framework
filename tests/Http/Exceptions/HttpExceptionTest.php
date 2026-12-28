@@ -15,9 +15,9 @@ use Vestige\Http\Exceptions\HttpExceptionInterface;
 use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
 use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
-use Vestige\Http\Exceptions\NotAnErrorStatusException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\Exceptions\UnauthorizedException;
+use Vestige\Http\Exceptions\UnexpectedStatusException;
 use Vestige\Http\Exceptions\UnprocessableContentException;
 use Vestige\Http\HttpMethod;
 use Vestige\Http\HttpStatus;
@@ -25,7 +25,7 @@ use Vestige\Http\HttpStatus;
 #[CoversClass(HttpException::class)]
 #[CoversClass(InvalidRouteException::class)]
 #[CoversClass(HeadersAlreadySentException::class)]
-#[CoversClass(NotAnErrorStatusException::class)]
+#[CoversClass(UnexpectedStatusException::class)]
 #[CoversClass(NotFoundException::class)]
 #[CoversClass(MethodNotAllowedException::class)]
 #[CoversClass(UnauthorizedException::class)]
@@ -46,7 +46,7 @@ final class HttpExceptionTest extends TestCase
     #[Test]
     public function rejects_a_status_that_is_not_an_error(): void
     {
-        $this->expectException(NotAnErrorStatusException::class);
+        $this->expectException(UnexpectedStatusException::class);
 
         new class (HttpStatus::Ok, null, null, []) extends HttpException {};
     }

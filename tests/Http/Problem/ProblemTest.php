@@ -8,8 +8,8 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Vestige\Http\Exceptions\NotAnErrorStatusException;
 use Vestige\Http\Exceptions\NotFoundException;
+use Vestige\Http\Exceptions\UnexpectedStatusException;
 use Vestige\Http\Exceptions\UnprocessableContentException;
 use Vestige\Http\HttpStatus;
 use Vestige\Http\Problem\Problem;
@@ -32,7 +32,7 @@ final class ProblemTest extends TestCase
     #[Test]
     public function rejects_a_status_that_is_not_an_error(): void
     {
-        $this->expectException(NotAnErrorStatusException::class);
+        $this->expectException(UnexpectedStatusException::class);
 
         Problem::forStatus(HttpStatus::Ok);
     }
