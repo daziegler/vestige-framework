@@ -76,26 +76,16 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Message\StreamFactoryInterface;
 use Vestige\Http\ControllerInterface;
+use Vestige\Http\Response;
 
-final readonly class HelloController implements ControllerInterface
+final class HelloController implements ControllerInterface
 {
-    public function __construct(
-        private ResponseFactoryInterface $responseFactory,
-        private StreamFactoryInterface $streamFactory,
-    ) {}
-
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $body = $this->streamFactory->createStream('Hello, Vestige!');
-
-        return $this->responseFactory->createResponse(200)
-            ->withHeader('Content-Type', 'text/plain')
-            ->withBody($body);
+        return new Response(200, ['Content-Type' => 'text/plain'], 'Hello, Vestige!');
     }
 }
 ```
@@ -172,6 +162,7 @@ return [
 - `Vestige\Http\MiddlewarePipeline` — PSR-15, lazy container resolution.
 - `Vestige\Http\Exceptions\*` — typed HTTP exceptions, `HttpStatus` / `HttpMethod` enums, RFC reason phrases.
 - `Vestige\Http\ServerRequestReader` — builds the incoming PSR-7 request from PHP's globals.
+- `Vestige\Http\Response` — PSR-7 response built from status, headers and body.
 - `Vestige\Http\ResponseEmitter` — PSR-7 response emission, chunked body output, throws if headers already sent.
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.
