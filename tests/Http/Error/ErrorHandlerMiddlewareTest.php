@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Vestige\Tests\Http\Error;
 
+use ErrorException;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LogLevel;
 use RuntimeException;
 use Vestige\Http\Error\ErrorHandlerMiddleware;
@@ -18,10 +20,13 @@ use Vestige\Http\Error\Format\Responder;
 use Vestige\Http\Exceptions\HttpException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\HttpStatus;
+use Vestige\Http\Response\HtmlResponse;
+use Vestige\Tests\Fixtures\WithPhpErrorHandler;
 use Vestige\Tests\Http\Error\Fixtures\NonErrorStatusException;
 use Vestige\Tests\Http\Error\Fixtures\SpyLogger;
 use Vestige\Tests\Http\Error\Fixtures\ThrowingHandler;
 use Vestige\Tests\Http\Fixtures\HelloController;
+use Vestige\Tests\Session\Fixtures\CallbackHandler;
 
 #[CoversClass(ErrorHandlerMiddleware::class)]
 final class ErrorHandlerMiddlewareTest extends TestCase
@@ -111,5 +116,28 @@ final class ErrorHandlerMiddlewareTest extends TestCase
         self::assertSame(500, $response->getStatusCode());
         self::assertCount(1, $logger->records);
         self::assertInstanceOf(NonErrorStatusException::class, $logger->records[0]['context']['exception']);
+    }
+
+    /**
+     * Without the handler PHP only prints or logs the warning, and the request carries on with a false or null value.
+     */
+    #[Test]
+    public function renders_and_logs_a_php_warning_as_a_500_while_the_php_error_handler_is_installed(): void
+    {
+        $logger = new SpyLogger();
+        $request = new Psr17Factory()->createServerRequest('GET', '/x')->withHeader('Accept', 'application/json');
+        $warningHandler = new CallbackHandler(static function (): ResponseInterface {
+            $contents = file_get_contents(__DIR__ . '/missing.txt');
+
+            return new HtmlResponse((string) $contents);
+        });
+
+        $response = WithPhpErrorHandler::run(
+            fn(): ResponseInterface => $this->middleware($logger)->process($request, $warningHandler),
+        );
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertCount(1, $logger->records);
+        self::assertInstanceOf(ErrorException::class, $logger->records[0]['context']['exception']);
     }
 }
