@@ -36,15 +36,13 @@ A minimal app needs a front controller, a routes file, and an app config.
 
 declare(strict_types=1);
 
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Nyholm\Psr7Server\ServerRequestCreator;
 use Vestige\Http\ResponseEmitter;
+use Vestige\Http\ServerRequestReader;
 use Vestige\Kernel;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-$psr17 = new Psr17Factory();
-$request = new ServerRequestCreator($psr17, $psr17, $psr17, $psr17)->fromGlobals();
+$request = new ServerRequestReader()->fromGlobals();
 
 $kernel = new Kernel(basePath: dirname(__DIR__));
 $kernel->boot();
@@ -163,6 +161,7 @@ return [
 - `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
 - `Vestige\Http\MiddlewarePipeline` — PSR-15, lazy container resolution.
 - `Vestige\Http\Exceptions\*` — typed HTTP exceptions, `HttpStatus` / `HttpMethod` enums, RFC reason phrases.
+- `Vestige\Http\ServerRequestReader` — builds the incoming PSR-7 request from PHP's globals.
 - `Vestige\Http\ResponseEmitter` — PSR-7 response emission, chunked body output, throws if headers already sent.
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.
