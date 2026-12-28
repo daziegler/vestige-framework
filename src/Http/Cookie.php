@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Vestige\Http;
 
-use InvalidArgumentException;
 use Stringable;
+use Vestige\Http\Exceptions\InvalidCookieException;
 
 final readonly class Cookie implements Stringable
 {
+    private const string NAME_PATTERN = '/\A[!#$%&\'*+\-.^_`|~0-9A-Za-z]+\z/';
+
+    /**
+     * @throws InvalidCookieException when the name is not an RFC 6265 token, another attribute contains ";" or
+     *     control characters, or SameSite=None comes without Secure
+     */
     public function __construct(
         public string $name,
         public string $value,
@@ -19,7 +25,7 @@ final readonly class Cookie implements Stringable
         public bool $httpOnly,
         public SameSite $sameSite,
     ) {
-        $this->assertHeaderSafe('name', $this->name);
+        $this->assertValidName();
         $this->assertHeaderSafe('value', $this->value);
         $this->assertHeaderSafe('path', $this->path);
         if ($this->domain !== null) {
@@ -27,7 +33,7 @@ final readonly class Cookie implements Stringable
         }
 
         if ($this->sameSite === SameSite::None && $this->secure === false) {
-            throw new InvalidArgumentException('SameSite=None requires the Secure attribute.');
+            throw InvalidCookieException::sameSiteNoneWithoutSecure();
         }
     }
 
@@ -67,10 +73,17 @@ final readonly class Cookie implements Stringable
         return implode('; ', $parts);
     }
 
+    private function assertValidName(): void
+    {
+        if (preg_match(self::NAME_PATTERN, $this->name) !== 1) {
+            throw InvalidCookieException::invalidName();
+        }
+    }
+
     private function assertHeaderSafe(string $attribute, string $value): void
     {
         if (preg_match('/[\x00-\x1F\x7F;]/', $value) === 1) {
-            throw new InvalidArgumentException(sprintf('Cookie %s must not contain ";" or control characters.', $attribute));
+            throw InvalidCookieException::unsafeAttribute($attribute);
         }
     }
 }

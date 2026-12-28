@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Vestige\Http\Exceptions\HeadersAlreadySentException;
+use Vestige\Http\Response\ContentDisposition;
+use Vestige\Http\Response\FileResponse;
 use Vestige\Http\ResponseEmitter;
 use Vestige\Tests\Http\Fixtures\HeaderSpy;
 
@@ -37,6 +39,32 @@ final class ResponseEmitterTest extends TestCase
         }
 
         self::assertSame('Hello, body!', $output);
+    }
+
+    /**
+     * The file is larger than the emitter's chunk size, so it goes out in several reads.
+     */
+    #[Test]
+    public function streams_a_file_response_in_chunks(): void
+    {
+        $path = sys_get_temp_dir() . '/vestige-emit-' . bin2hex(random_bytes(4));
+        $contents = str_repeat('0123456789', 2000) . 'end';
+        file_put_contents($path, $contents);
+        $response = new FileResponse(
+            path: $path,
+            contentType: 'text/plain',
+            disposition: ContentDisposition::attachment('numbers.txt'),
+        );
+
+        ob_start();
+        try {
+            new ResponseEmitter()->emit($response);
+        } finally {
+            $output = ob_get_clean();
+            unlink($path);
+        }
+
+        self::assertSame($contents, $output);
     }
 
     #[Test]

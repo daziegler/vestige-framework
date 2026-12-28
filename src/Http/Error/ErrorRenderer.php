@@ -7,7 +7,7 @@ namespace Vestige\Http\Error;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
-use Vestige\Http\Exceptions\HttpExceptionInterface;
+use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
 use Vestige\Http\HttpStatus;
 use Vestige\Http\Problem\Problem;
 
@@ -21,27 +21,38 @@ final readonly class ErrorRenderer implements ErrorRendererInterface
 
     public function render(Throwable $throwable, ServerRequestInterface $request): ResponseInterface
     {
-        $path = $request->getUri()->getPath();
+        $formatRenderer = $this->negotiate($request->getHeaderLine('Accept'));
 
-        if ($throwable instanceof HttpExceptionInterface) {
-            $problem = Problem::fromHttpException($throwable, $request);
-        } else {
-            $problem = new Problem(
-                status  : HttpStatus::InternalServerError,
-                title   : HttpStatus::InternalServerError->reasonPhrase(),
-                instance: $path === '' ? null : $path,
-            );
+        if ($throwable instanceof HttpStatusExceptionInterface && $throwable->getStatusCode()->isError()) {
+            return $this->renderStatusException($throwable, $request, $formatRenderer);
         }
 
-        $response = $this->negotiate($request->getHeaderLine('Accept'))->render($problem, $throwable);
+        return $this->renderInternalServerError($throwable, $request, $formatRenderer);
+    }
 
-        if ($throwable instanceof HttpExceptionInterface) {
-            foreach ($throwable->getHeaders() as $name => $value) {
-                $response = $response->withHeader($name, $value);
-            }
+    private function renderStatusException(
+        HttpStatusExceptionInterface $exception,
+        ServerRequestInterface $request,
+        FormatRendererInterface $formatRenderer,
+    ): ResponseInterface {
+        $problem = Problem::fromHttpException($exception, $request);
+        $response = $formatRenderer->render($problem, $exception);
+
+        foreach ($exception->getHeaders() as $name => $value) {
+            $response = $response->withHeader($name, $value);
         }
 
         return $response;
+    }
+
+    private function renderInternalServerError(
+        Throwable $throwable,
+        ServerRequestInterface $request,
+        FormatRendererInterface $formatRenderer,
+    ): ResponseInterface {
+        $problem = Problem::forRequest(HttpStatus::InternalServerError, $request);
+
+        return $formatRenderer->render($problem, $throwable);
     }
 
     private function negotiate(string $accept): FormatRendererInterface

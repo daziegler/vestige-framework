@@ -6,7 +6,7 @@ namespace Vestige\Http\Exceptions;
 
 use RuntimeException;
 
-final class HeadersAlreadySentException extends RuntimeException
+final class HeadersAlreadySentException extends RuntimeException implements HttpExceptionInterface
 {
     public static function create(): self
     {

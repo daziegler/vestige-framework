@@ -22,6 +22,6 @@ final class LoggingProvider implements ServiceProviderInterface
             $logger->pushHandler(new StreamHandler(self::STDERR));
 
             return $logger;
-        })->shared();
+        });
     }
 }

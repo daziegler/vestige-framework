@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vestige\Container;
 
 use Psr\Container\ContainerInterface as PsrContainerInterface;
+use Vestige\Container\Exceptions\BindingException;
 
 interface ContainerInterface extends PsrContainerInterface
 {
@@ -15,9 +16,19 @@ interface ContainerInterface extends PsrContainerInterface
      */
     public function get(string $id): mixed;
 
-    public function register(string $class): DefinitionInterface;
+    /**
+     * @param class-string $class
+     * @throws BindingException when $class is already bound or can't be instantiated
+     */
+    public function register(string $class): void;
 
-    public function bind(string $id, string|object|callable $concrete): DefinitionInterface;
+    /**
+     * @throws BindingException when $id is already bound, or is bound to itself and can't be instantiated
+     */
+    public function bind(string $id, string|object|callable $concrete): void;
 
-    public function replace(string $id, string|object|callable $concrete): DefinitionInterface;
+    /**
+     * @throws BindingException when $id is not bound, or is replaced with itself and can't be instantiated
+     */
+    public function replace(string $id, string|object|callable $concrete): void;
 }

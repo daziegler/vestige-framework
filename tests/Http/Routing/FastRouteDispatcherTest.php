@@ -8,12 +8,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\HttpMethod;
-use Vestige\Http\Route;
-use Vestige\Http\RouteCollection;
 use Vestige\Http\Routing\FastRouteDispatcher;
 use Vestige\Http\Routing\Found;
 use Vestige\Http\Routing\MethodNotAllowed;
 use Vestige\Http\Routing\NotFound;
+use Vestige\Http\Routing\Route;
+use Vestige\Http\Routing\RouteCollection;
 use Vestige\Tests\Http\Fixtures\HelloController;
 
 #[CoversClass(FastRouteDispatcher::class)]

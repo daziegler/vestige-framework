@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Vestige\Tests\Http;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\Cookie;
+use Vestige\Http\Exceptions\InvalidCookieException;
 use Vestige\Http\SameSite;
 
 #[CoversClass(Cookie::class)]
+#[CoversClass(InvalidCookieException::class)]
 final class CookieTest extends TestCase
 {
     #[Test]
@@ -55,7 +56,7 @@ final class CookieTest extends TestCase
     #[Test]
     public function samesite_none_without_secure_throws(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidCookieException::class);
 
         new Cookie(
             name: 's',
@@ -74,7 +75,7 @@ final class CookieTest extends TestCase
     #[DataProvider('injectionAttempts')]
     public function attribute_injection_is_rejected(array $arguments): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidCookieException::class);
 
         $this->cookie(...$arguments);
     }
@@ -87,6 +88,39 @@ final class CookieTest extends TestCase
         yield 'path' => [['path' => '/; Domain=evil.example']];
         yield 'domain' => [['domain' => 'evil.example; Secure']];
         yield 'control characters' => [['value' => "v\x00"]];
+    }
+
+    /**
+     * A browser reads "a=b=v" as a cookie named "a", so a name outside RFC 6265's token characters never comes back
+     * under the name it was set with.
+     */
+    #[Test]
+    #[DataProvider('invalidNames')]
+    public function rejects_a_name_that_is_not_a_token(string $name): void
+    {
+        $this->expectException(InvalidCookieException::class);
+
+        $this->cookie(name: $name);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function invalidNames(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'equals sign' => ['a=b'];
+        yield 'space' => ['a b'];
+        yield 'comma' => ['a,b'];
+        yield 'quote' => ['a"b'];
+        yield 'trailing line break' => ["sid\n"];
+        yield 'non-ascii' => ['süß'];
+    }
+
+    #[Test]
+    public function accepts_every_token_character_in_the_name(): void
+    {
+        $name = "__Host-Az09!#$%&'*+-.^_`|~";
+
+        self::assertSame($name, $this->cookie(name: $name)->name);
     }
 
     #[Test]

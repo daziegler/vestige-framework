@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Vestige\Exceptions;
 
 use LogicException;
-use Vestige\Http\RouteCollection;
+use Vestige\Http\Routing\RouteCollection;
 
-final class RoutesFileException extends LogicException
+final class RoutesFileException extends LogicException implements KernelExceptionInterface
 {
     public static function missing(string $path): self
     {

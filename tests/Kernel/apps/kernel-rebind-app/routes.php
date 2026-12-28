@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-use Vestige\Http\RouteCollection;
+use Vestige\Http\Routing\RouteCollection;
 
 return new RouteCollection();

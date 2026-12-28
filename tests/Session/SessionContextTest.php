@@ -26,7 +26,7 @@ final class SessionContextTest extends TestCase
     public function current_returns_the_set_session(): void
     {
         $context = new SessionContext();
-        $session = new Session('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', [], preExisting: false);
+        $session = new Session(id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', data: [], preExisting: false);
 
         $context->set($session);
 
@@ -37,7 +37,7 @@ final class SessionContextTest extends TestCase
     public function clear_removes_the_session(): void
     {
         $context = new SessionContext();
-        $context->set(new Session('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', [], preExisting: false));
+        $context->set(new Session(id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', data: [], preExisting: false));
 
         $context->clear();
 

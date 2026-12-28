@@ -18,6 +18,7 @@ use Vestige\Http\Error\Format\Responder;
 use Vestige\Http\Exceptions\HttpException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\HttpStatus;
+use Vestige\Tests\Http\Error\Fixtures\NonErrorStatusException;
 use Vestige\Tests\Http\Error\Fixtures\SpyLogger;
 use Vestige\Tests\Http\Error\Fixtures\ThrowingHandler;
 use Vestige\Tests\Http\Fixtures\HelloController;
@@ -93,5 +94,22 @@ final class ErrorHandlerMiddlewareTest extends TestCase
         self::assertSame(503, $response->getStatusCode());
         self::assertCount(1, $logger->records);
         self::assertSame(LogLevel::ERROR, $logger->records[0]['level']);
+    }
+
+    /**
+     * A status exception with a status that is not an error is a bug in the app, so it is logged like any other
+     * server error.
+     */
+    #[Test]
+    public function renders_and_logs_a_status_exception_with_a_non_error_status_as_a_500(): void
+    {
+        $logger = new SpyLogger();
+        $request = new Psr17Factory()->createServerRequest('GET', '/x')->withHeader('Accept', 'application/json');
+
+        $response = $this->middleware($logger)->process($request, new ThrowingHandler(new NonErrorStatusException()));
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertCount(1, $logger->records);
+        self::assertInstanceOf(NonErrorStatusException::class, $logger->records[0]['context']['exception']);
     }
 }

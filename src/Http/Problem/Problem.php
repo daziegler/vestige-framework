@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Vestige\Http\Problem;
 
 use Psr\Http\Message\ServerRequestInterface;
-use Vestige\Http\Exceptions\HttpExceptionInterface;
+use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
 use Vestige\Http\Exceptions\PublicMessageInterface;
+use Vestige\Http\Exceptions\UnexpectedStatusException;
 use Vestige\Http\HttpStatus;
 
 final readonly class Problem
 {
-    /** @param array<string, mixed> $extensions */
+    /**
+     * @param array<string, mixed> $extensions
+     * @throws UnexpectedStatusException when $status is not 4xx or 5xx
+     */
     public function __construct(
         private HttpStatus $status,
         private string $title,
@@ -19,24 +23,47 @@ final readonly class Problem
         private ?string $detail = null,
         private ?string $instance = null,
         private array $extensions = [],
-    ) {}
+    ) {
+        if ($status->isError() === false) {
+            throw UnexpectedStatusException::notAnError($status);
+        }
+    }
 
+    /**
+     * @throws UnexpectedStatusException when $status is not 4xx or 5xx
+     */
     public static function forStatus(HttpStatus $status): self
     {
         return new self(status: $status, title: $status->reasonPhrase());
     }
 
-    public static function fromHttpException(HttpExceptionInterface $exception, ServerRequestInterface $request): self
+    /**
+     * @throws UnexpectedStatusException when $status is not 4xx or 5xx
+     */
+    public static function forRequest(HttpStatus $status, ServerRequestInterface $request): self
     {
-        $status = $exception->getStatusCode();
+        $problem = self::forStatus($status);
         $path = $request->getUri()->getPath();
+        if ($path === '') {
+            return $problem;
+        }
 
-        return new self(
-            status: $status,
-            title: $status->reasonPhrase(),
-            detail: $exception instanceof PublicMessageInterface ? $exception->getPublicMessage() : null,
-            instance: $path === '' ? null : $path,
-        );
+        return clone($problem, ['instance' => $path]);
+    }
+
+    /**
+     * @throws UnexpectedStatusException when the exception's status is not 4xx or 5xx
+     */
+    public static function fromHttpException(
+        HttpStatusExceptionInterface $exception,
+        ServerRequestInterface $request,
+    ): self {
+        $problem = self::forRequest($exception->getStatusCode(), $request);
+        if ($exception instanceof PublicMessageInterface) {
+            return clone($problem, ['detail' => $exception->getPublicMessage()]);
+        }
+
+        return $problem;
     }
 
     public function withExtension(string $key, mixed $value): self

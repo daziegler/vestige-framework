@@ -30,7 +30,7 @@ final class ProviderOverridesTest extends TestCase
     #[Test]
     public function providers_cannot_rebind_kernel_services(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/kernel-rebind-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/kernel-rebind-app');
 
         $this->expectException(BindingException::class);
         $kernel->boot();
@@ -39,7 +39,7 @@ final class ProviderOverridesTest extends TestCase
     private function greetingFrom(string $app): string
     {
         $kernel = new Kernel(
-            __DIR__ . '/apps/' . $app,
+            basePath: __DIR__ . '/apps/' . $app,
             providers: [new GreetingReplacingProvider('Hello from override')],
         );
         $kernel->boot();

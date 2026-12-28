@@ -35,7 +35,7 @@ final class SharedServicesTest extends TestCase
 
     private function bodyOf(string $path, ServiceProviderInterface ...$providers): string
     {
-        $kernel = new Kernel(__DIR__ . '/apps/shared-app', providers: array_values($providers));
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/shared-app', providers: array_values($providers));
         $kernel->boot();
 
         $request = new Psr17Factory()->createServerRequest('GET', $path);

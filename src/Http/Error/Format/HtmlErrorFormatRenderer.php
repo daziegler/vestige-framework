@@ -21,7 +21,7 @@ final readonly class HtmlErrorFormatRenderer implements FormatRendererInterface
 
     public function render(Problem $problem, Throwable $throwable): ResponseInterface
     {
-        $status = $problem->getStatus()->value;
+        $status = $problem->getStatus();
         $title = htmlspecialchars($problem->getTitle(), ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE, 'UTF-8');
 
         $html = <<<HTML
@@ -29,10 +29,10 @@ final readonly class HtmlErrorFormatRenderer implements FormatRendererInterface
             <html lang="en">
             <head>
                 <meta charset="utf-8">
-                <title>{$status} {$title}</title>
+                <title>{$status->value} {$title}</title>
             </head>
             <body>
-                <h1>{$status} {$title}</h1>
+                <h1>{$status->value} {$title}</h1>
             </body>
             </html>
             HTML;

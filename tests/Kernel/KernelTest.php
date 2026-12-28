@@ -21,7 +21,7 @@ final class KernelTest extends TestCase
     #[Test]
     public function boot_succeeds_on_empty_config_app(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/empty-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/empty-app');
         $kernel->boot();
 
         self::expectNotToPerformAssertions();
@@ -30,7 +30,7 @@ final class KernelTest extends TestCase
     #[Test]
     public function handle_throws_when_not_booted(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/empty-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/empty-app');
         $request = (new Psr17Factory())->createServerRequest('GET', '/');
 
         $this->expectException(KernelNotBootedException::class);
@@ -40,7 +40,7 @@ final class KernelTest extends TestCase
     #[Test]
     public function boot_is_idempotent(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/empty-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/empty-app');
         $kernel->boot();
         $kernel->boot();
 
@@ -50,7 +50,7 @@ final class KernelTest extends TestCase
     #[Test]
     public function boot_throws_when_routes_file_is_missing(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/no-routes-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/no-routes-app');
 
         $this->expectException(RoutesFileException::class);
         $kernel->boot();
@@ -59,7 +59,7 @@ final class KernelTest extends TestCase
     #[Test]
     public function boot_throws_when_routes_file_returns_non_collection(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/bad-routes-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/bad-routes-app');
 
         $this->expectException(RoutesFileException::class);
         $kernel->boot();
@@ -68,7 +68,7 @@ final class KernelTest extends TestCase
     #[Test]
     public function boot_registers_configured_service_providers(): void
     {
-        $kernel = new Kernel(__DIR__ . '/apps/provider-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/provider-app');
         $kernel->boot();
 
         $request = new Psr17Factory()->createServerRequest('GET', '/');
@@ -81,7 +81,7 @@ final class KernelTest extends TestCase
     public function boot_eagerly_loads_configured_services(): void
     {
         EagerProbe::$constructed = false;
-        $kernel = new Kernel(__DIR__ . '/apps/provider-app');
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/provider-app');
 
         $kernel->boot();
 

@@ -7,6 +7,7 @@ namespace Vestige\Http\Error\Format;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use Vestige\Http\HttpStatus;
 
 final readonly class Responder
 {
@@ -15,10 +16,10 @@ final readonly class Responder
         private StreamFactoryInterface $streamFactory,
     ) {}
 
-    public function respond(int $status, string $contentType, string $body): ResponseInterface
+    public function respond(HttpStatus $status, string $contentType, string $body): ResponseInterface
     {
         return $this->responseFactory
-            ->createResponse($status)
+            ->createResponse($status->value, $status->reasonPhrase())
             ->withHeader('Content-Type', $contentType)
             ->withBody($this->streamFactory->createStream($body));
     }

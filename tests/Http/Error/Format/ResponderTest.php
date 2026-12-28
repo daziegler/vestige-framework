@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\Error\Format\Responder;
+use Vestige\Http\HttpStatus;
 
 #[CoversClass(Responder::class)]
 final class ResponderTest extends TestCase
@@ -19,10 +20,21 @@ final class ResponderTest extends TestCase
         $factory = new Psr17Factory();
         $responder = new Responder($factory, $factory);
 
-        $response = $responder->respond(404, 'application/problem+json', '{"status":404}');
+        $response = $responder->respond(HttpStatus::NotFound, 'application/problem+json', '{"status":404}');
 
         self::assertSame(404, $response->getStatusCode());
         self::assertSame('application/problem+json', $response->getHeaderLine('Content-Type'));
         self::assertSame('{"status":404}', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function takes_the_reason_phrase_from_http_status(): void
+    {
+        $factory = new Psr17Factory();
+        $responder = new Responder($factory, $factory);
+
+        $response = $responder->respond(HttpStatus::ContentTooLarge, 'text/plain', '');
+
+        self::assertSame('Content Too Large', $response->getReasonPhrase());
     }
 }
