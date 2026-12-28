@@ -126,7 +126,7 @@ return [
 
 Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddleware` first so it catches failures from every later middleware. With `SessionMiddleware` after it, session writes from a request that throws are discarded.
 
-An app that registers `SessionProvider` needs `config/session.php` with a `SessionOptions` under `options`. Every option is required except `cookieDomain`; `SessionProvider` throws at boot when `options` is missing or not a `SessionOptions`.
+An app that registers `SessionProvider` needs `config/session.php` with a `SessionOptions` under `options`. Every option is required except the cookie's `domain`. `SessionCookie`, `SessionLifetime` and `GarbageCollection` reject invalid values when the config loads, and `SessionProvider` throws at boot when `options` is missing or not a `SessionOptions`.
 
 ```php
 <?php
@@ -135,18 +135,23 @@ declare(strict_types=1);
 
 use Vestige\Environment;
 use Vestige\Http\SameSite;
+use Vestige\Session\GarbageCollection;
+use Vestige\Session\SessionCookie;
+use Vestige\Session\SessionLifetime;
 use Vestige\Session\SessionOptions;
 
 return [
     'options' => new SessionOptions(
-        cookieName: 'vestige_session',
-        cookiePath: '/',
-        cookieSecure: Environment::fromGlobals() !== Environment::Development,
-        cookieHttpOnly: true,
-        cookieSameSite: SameSite::Lax,
-        lifetime: 7200,
+        cookie: new SessionCookie(
+            name: 'vestige_session',
+            path: '/',
+            secure: Environment::fromGlobals() !== Environment::Development,
+            httpOnly: true,
+            sameSite: SameSite::Lax,
+        ),
+        lifetime: new SessionLifetime(seconds: 7200),
         storageDir: sys_get_temp_dir() . '/vestige_sessions',
-        gcDivisor: 100,
+        garbageCollection: GarbageCollection::oneIn(100),
     ),
 ];
 ```

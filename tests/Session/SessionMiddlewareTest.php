@@ -13,6 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use Vestige\Session\Exceptions\NoActiveSessionException;
+use Vestige\Session\GarbageCollection;
 use Vestige\Session\Session;
 use Vestige\Session\SessionContext;
 use Vestige\Session\SessionMiddleware;
@@ -41,7 +42,7 @@ final class SessionMiddlewareTest extends TestCase
         $this->middleware = new SessionMiddleware(
             $this->storage,
             $this->context,
-            TestSessionOptions::withGcDivisor(100),
+            TestSessionOptions::withGarbageCollection(GarbageCollection::oneIn(100)),
         );
         $this->psr17 = new Psr17Factory();
     }
@@ -273,12 +274,12 @@ final class SessionMiddlewareTest extends TestCase
     }
 
     #[Test]
-    public function gc_runs_when_divisor_is_one(): void
+    public function gc_runs_when_set_to_one_in_one(): void
     {
         $middleware = new SessionMiddleware(
             $this->storage,
             $this->context,
-            TestSessionOptions::withGcDivisor(1),
+            TestSessionOptions::withGarbageCollection(GarbageCollection::oneIn(1)),
         );
         $this->storage->write(self::ID, ['stale' => true], 100);
         $this->clock->advance(101);
@@ -289,7 +290,7 @@ final class SessionMiddlewareTest extends TestCase
     }
 
     #[Test]
-    public function gc_is_disabled_when_divisor_is_below_one(): void
+    public function gc_is_skipped_when_disabled(): void
     {
         $storage = new class implements SessionStorageInterface {
             public int $gcCalls = 0;
@@ -313,7 +314,7 @@ final class SessionMiddlewareTest extends TestCase
         $middleware = new SessionMiddleware(
             $storage,
             $this->context,
-            TestSessionOptions::withGcDivisor(0),
+            TestSessionOptions::withGarbageCollection(GarbageCollection::disabled()),
         );
 
         $middleware->process($this->request(), $this->handler(fn(): null => null));

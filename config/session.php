@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 use Vestige\Environment;
 use Vestige\Http\SameSite;
+use Vestige\Session\GarbageCollection;
+use Vestige\Session\SessionCookie;
+use Vestige\Session\SessionLifetime;
 use Vestige\Session\SessionOptions;
 
 return [
     'options' => new SessionOptions(
-        cookieName: 'vestige_session',
-        cookiePath: '/',
-        cookieSecure: Environment::fromGlobals() !== Environment::Development,
-        cookieHttpOnly: true,
-        cookieSameSite: SameSite::Lax,
-        lifetime: 7200,
+        cookie: new SessionCookie(
+            name: 'vestige_session',
+            path: '/',
+            secure: Environment::fromGlobals() !== Environment::Development,
+            httpOnly: true,
+            sameSite: SameSite::Lax,
+        ),
+        lifetime: new SessionLifetime(seconds: 7200),
         storageDir: sys_get_temp_dir() . '/vestige_sessions',
-        gcDivisor: 100,
+        garbageCollection: GarbageCollection::oneIn(100),
     ),
 ];

@@ -23,7 +23,7 @@ final readonly class SessionMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $cookieValue = $request->getCookieParams()[$this->options->cookieName] ?? null;
+        $cookieValue = $request->getCookieParams()[$this->options->cookie->name()] ?? null;
         $session = $this->load($cookieValue);
 
         $this->context->set($session);
@@ -79,13 +79,13 @@ final readonly class SessionMiddleware implements MiddlewareInterface
         $regeneratedFrom = $session->regeneratedFrom();
         if ($regeneratedFrom !== null) {
             $this->storage->destroy($regeneratedFrom);
-            $this->storage->write($session->id(), $session->all(), $this->options->lifetime);
+            $this->storage->write($session->id(), $session->all(), $this->options->lifetime->seconds);
 
             return $this->withCookie($response, $this->liveCookie($session->id()));
         }
 
         if ($session->isDirty()) {
-            $this->storage->write($session->id(), $session->all(), $this->options->lifetime);
+            $this->storage->write($session->id(), $session->all(), $this->options->lifetime->seconds);
 
             return $this->withCookie($response, $this->liveCookie($session->id()));
         }
@@ -116,37 +116,17 @@ final readonly class SessionMiddleware implements MiddlewareInterface
 
     private function liveCookie(string $id): Cookie
     {
-        return new Cookie(
-            name: $this->options->cookieName,
-            value: $id,
-            maxAge: $this->options->lifetime,
-            path: $this->options->cookiePath,
-            domain: $this->options->cookieDomain,
-            secure: $this->options->cookieSecure,
-            httpOnly: $this->options->cookieHttpOnly,
-            sameSite: $this->options->cookieSameSite,
-        );
+        return $this->options->cookie->liveCookie($id, $this->options->lifetime);
     }
 
     private function expiredCookie(): Cookie
     {
-        return Cookie::expired(
-            name: $this->options->cookieName,
-            path: $this->options->cookiePath,
-            domain: $this->options->cookieDomain,
-            secure: $this->options->cookieSecure,
-            httpOnly: $this->options->cookieHttpOnly,
-            sameSite: $this->options->cookieSameSite,
-        );
+        return $this->options->cookie->expiredCookie();
     }
 
     private function collectGarbage(): void
     {
-        if ($this->options->gcDivisor < 1) {
-            return;
-        }
-
-        if (random_int(1, $this->options->gcDivisor) !== 1) {
+        if ($this->options->garbageCollection->shouldRun() === false) {
             return;
         }
 

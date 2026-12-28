@@ -14,6 +14,7 @@ use Vestige\Config\Config;
 use Vestige\Config\Exceptions\KeyNotFoundException;
 use Vestige\Container\Container;
 use Vestige\Session\Exceptions\InvalidSessionOptionException;
+use Vestige\Session\GarbageCollection;
 use Vestige\Session\SessionInterface;
 use Vestige\Session\SessionMiddleware;
 use Vestige\Session\SessionOptions;
@@ -30,7 +31,7 @@ final class SessionProviderTest extends TestCase
     #[Test]
     public function registers_all_session_services(): void
     {
-        $container = $this->containerWithSessionOptions(TestSessionOptions::withGcDivisor(100));
+        $container = $this->containerWithSessionOptions(TestSessionOptions::withGarbageCollection(GarbageCollection::oneIn(100)));
 
         new SessionProvider()->register($container);
 
@@ -43,7 +44,7 @@ final class SessionProviderTest extends TestCase
     #[Test]
     public function binds_the_configured_session_options(): void
     {
-        $options = TestSessionOptions::withGcDivisor(100);
+        $options = TestSessionOptions::withGarbageCollection(GarbageCollection::oneIn(100));
         $container = $this->containerWithSessionOptions($options);
 
         new SessionProvider()->register($container);
@@ -73,7 +74,7 @@ final class SessionProviderTest extends TestCase
     #[Test]
     public function existing_clock_binding_wins(): void
     {
-        $container = $this->containerWithSessionOptions(TestSessionOptions::withGcDivisor(100));
+        $container = $this->containerWithSessionOptions(TestSessionOptions::withGarbageCollection(GarbageCollection::oneIn(100)));
         $clock = new FrozenClock(new DateTimeImmutable('2026-06-09 12:00:00'));
         $container->bind(ClockInterface::class, $clock);
 

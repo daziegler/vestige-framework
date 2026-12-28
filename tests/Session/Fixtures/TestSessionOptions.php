@@ -5,22 +5,26 @@ declare(strict_types=1);
 namespace Vestige\Tests\Session\Fixtures;
 
 use Vestige\Http\SameSite;
+use Vestige\Session\GarbageCollection;
+use Vestige\Session\SessionCookie;
+use Vestige\Session\SessionLifetime;
 use Vestige\Session\SessionOptions;
 
 final readonly class TestSessionOptions
 {
-    public static function withGcDivisor(int $gcDivisor): SessionOptions
+    public static function withGarbageCollection(GarbageCollection $garbageCollection): SessionOptions
     {
         return new SessionOptions(
-            cookieName: 'vestige_session',
-            cookiePath: '/',
-            cookieDomain: null,
-            cookieSecure: true,
-            cookieHttpOnly: true,
-            cookieSameSite: SameSite::Lax,
-            lifetime: 7200,
+            cookie: new SessionCookie(
+                name: 'vestige_session',
+                path: '/',
+                secure: true,
+                httpOnly: true,
+                sameSite: SameSite::Lax,
+            ),
+            lifetime: new SessionLifetime(seconds: 7200),
             storageDir: sys_get_temp_dir() . '/vestige_sessions',
-            gcDivisor: $gcDivisor,
+            garbageCollection: $garbageCollection,
         );
     }
 }
