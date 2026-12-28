@@ -15,9 +15,14 @@ final readonly class Response implements ResponseInterface
     /**
      * @param array<string, string|list<string>> $headers
      */
-    public function __construct(int $status, array $headers = [], string $body = '')
+    public function __construct(HttpStatus $status, array $headers = [], string $body = '')
     {
-        $this->response = new NyholmResponse($status, $headers, $body);
+        $this->response = new NyholmResponse(
+            status: $status->value,
+            headers: $headers,
+            body: $body,
+            reason: $status->reasonPhrase(),
+        );
     }
 
     public function getProtocolVersion(): string

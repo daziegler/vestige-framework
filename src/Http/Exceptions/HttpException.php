@@ -10,13 +10,20 @@ use Vestige\Http\HttpStatus;
 
 abstract class HttpException extends RuntimeException implements HttpStatusExceptionInterface
 {
-    /** @param array<string, string> $headers */
+    /**
+     * @param array<string, string> $headers
+     * @throws NotAnErrorStatusException when $status is not 4xx or 5xx
+     */
     public function __construct(
         private readonly HttpStatus $status,
         ?string $message = null,
         ?Throwable $previous = null,
         private readonly array $headers = [],
     ) {
+        if ($status->isError() === false) {
+            throw NotAnErrorStatusException::forStatus($status);
+        }
+
         parent::__construct(
             $message ?? $status->reasonPhrase(),
             $status->value,

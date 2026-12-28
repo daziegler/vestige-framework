@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
+use Vestige\Http\HttpStatus;
 use Vestige\Http\Response;
 
 #[CoversClass(Response::class)]
@@ -19,7 +20,7 @@ final class ResponseTest extends TestCase
     #[Test]
     public function builds_a_response_from_status_headers_and_body(): void
     {
-        $response = new Response(200, ['Content-Type' => 'text/plain'], 'Hello');
+        $response = new Response(HttpStatus::Ok, ['Content-Type' => 'text/plain'], 'Hello');
 
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('OK', $response->getReasonPhrase());
@@ -34,10 +35,18 @@ final class ResponseTest extends TestCase
     #[Test]
     public function defaults_to_no_headers_and_an_empty_body(): void
     {
-        $response = new Response(204);
+        $response = new Response(HttpStatus::NoContent);
 
         self::assertSame([], $response->getHeaders());
         self::assertSame('', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function takes_the_reason_phrase_from_http_status(): void
+    {
+        $response = new Response(HttpStatus::ContentTooLarge);
+
+        self::assertSame('Content Too Large', $response->getReasonPhrase());
     }
 
     /**
@@ -48,7 +57,7 @@ final class ResponseTest extends TestCase
     #[DataProvider('changes')]
     public function with_methods_return_a_changed_response_and_keep_the_original(Closure $change, Closure $isApplied): void
     {
-        $original = new Response(200, ['X-Existing' => 'yes'], 'body');
+        $original = new Response(HttpStatus::Ok, ['X-Existing' => 'yes'], 'body');
 
         $changed = $change($original);
 

@@ -77,8 +77,8 @@ final class DebugHtmlErrorFormatRendererTest extends TestCase
     public function renders_problem_detail_instance_and_extensions(): void
     {
         $problem = new Problem(
-            status: HttpStatus::UnprocessableEntity,
-            title: 'Unprocessable Entity',
+            status: HttpStatus::UnprocessableContent,
+            title: 'Unprocessable Content',
             detail: 'The name field is required.',
             instance: '/users',
         )->withExtension('traceId', 'abc-123');
@@ -95,7 +95,7 @@ final class DebugHtmlErrorFormatRendererTest extends TestCase
     #[Test]
     public function json_encodes_non_string_extension_values(): void
     {
-        $problem = Problem::forStatus(HttpStatus::UnprocessableEntity)
+        $problem = Problem::forStatus(HttpStatus::UnprocessableContent)
             ->withExtension('errors', ['name' => 'required']);
 
         $response = $this->renderer()->render($problem, new RuntimeException('cause'));

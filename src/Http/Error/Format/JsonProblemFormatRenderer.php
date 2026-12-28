@@ -27,6 +27,6 @@ final readonly class JsonProblemFormatRenderer implements FormatRendererInterfac
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE,
         );
 
-        return $this->responder->respond($problem->getStatus()->value, Rfc9457::MEDIA_TYPE_JSON, $body);
+        return $this->responder->respond($problem->getStatus(), Rfc9457::MEDIA_TYPE_JSON, $body);
     }
 }

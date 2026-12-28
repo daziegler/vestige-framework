@@ -7,7 +7,7 @@ namespace Vestige\Http\Exceptions;
 use Throwable;
 use Vestige\Http\HttpStatus;
 
-final class UnprocessableEntityException extends HttpException
+final class UnprocessableContentException extends HttpException
 {
     /** @param array<string, string> $headers */
     public function __construct(
@@ -15,6 +15,6 @@ final class UnprocessableEntityException extends HttpException
         ?Throwable $previous = null,
         array $headers = [],
     ) {
-        parent::__construct(HttpStatus::UnprocessableEntity, $message, $previous, $headers);
+        parent::__construct(HttpStatus::UnprocessableContent, $message, $previous, $headers);
     }
 }

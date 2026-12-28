@@ -15,21 +15,23 @@ use Vestige\Http\Exceptions\HttpExceptionInterface;
 use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
 use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
+use Vestige\Http\Exceptions\NotAnErrorStatusException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\Exceptions\UnauthorizedException;
-use Vestige\Http\Exceptions\UnprocessableEntityException;
+use Vestige\Http\Exceptions\UnprocessableContentException;
 use Vestige\Http\HttpMethod;
 use Vestige\Http\HttpStatus;
 
 #[CoversClass(HttpException::class)]
 #[CoversClass(InvalidRouteException::class)]
 #[CoversClass(HeadersAlreadySentException::class)]
+#[CoversClass(NotAnErrorStatusException::class)]
 #[CoversClass(NotFoundException::class)]
 #[CoversClass(MethodNotAllowedException::class)]
 #[CoversClass(UnauthorizedException::class)]
 #[CoversClass(ForbiddenException::class)]
 #[CoversClass(ConflictException::class)]
-#[CoversClass(UnprocessableEntityException::class)]
+#[CoversClass(UnprocessableContentException::class)]
 final class HttpExceptionTest extends TestCase
 {
     #[Test]
@@ -39,6 +41,14 @@ final class HttpExceptionTest extends TestCase
 
         self::assertInstanceOf(HttpStatusExceptionInterface::class, $exception);
         self::assertInstanceOf(HttpExceptionInterface::class, $exception);
+    }
+
+    #[Test]
+    public function rejects_a_status_that_is_not_an_error(): void
+    {
+        $this->expectException(NotAnErrorStatusException::class);
+
+        new class (HttpStatus::Ok, null, null, []) extends HttpException {};
     }
 
     #[Test]
@@ -80,9 +90,9 @@ final class HttpExceptionTest extends TestCase
     }
 
     #[Test]
-    public function unprocessable_entity_exception_has_status_422(): void
+    public function unprocessable_content_exception_has_status_422(): void
     {
-        self::assertSame(HttpStatus::UnprocessableEntity, (new UnprocessableEntityException())->getStatusCode());
+        self::assertSame(HttpStatus::UnprocessableContent, (new UnprocessableContentException())->getStatusCode());
     }
 
     #[Test]

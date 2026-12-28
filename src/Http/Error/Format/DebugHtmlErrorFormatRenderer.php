@@ -21,7 +21,7 @@ final readonly class DebugHtmlErrorFormatRenderer implements FormatRendererInter
 
     public function render(Problem $problem, Throwable $throwable): ResponseInterface
     {
-        $status = $problem->getStatus()->value;
+        $status = $problem->getStatus();
 
         $title = $this->escape($problem->getTitle());
         $class = $this->escape($throwable::class);
@@ -35,10 +35,10 @@ final readonly class DebugHtmlErrorFormatRenderer implements FormatRendererInter
             <html lang="en">
             <head>
                 <meta charset="utf-8">
-                <title>{$status} {$title}</title>
+                <title>{$status->value} {$title}</title>
             </head>
             <body>
-                <h1>{$status} {$title}</h1>
+                <h1>{$status->value} {$title}</h1>
                 {$members}
                 <h2>{$class}</h2>
                 <p>{$message}</p>

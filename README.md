@@ -79,13 +79,14 @@ namespace App\Http;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Vestige\Http\ControllerInterface;
+use Vestige\Http\HttpStatus;
 use Vestige\Http\Response;
 
 final class HelloController implements ControllerInterface
 {
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        return new Response(200, ['Content-Type' => 'text/plain'], 'Hello, Vestige!');
+        return new Response(HttpStatus::Ok, ['Content-Type' => 'text/plain'], 'Hello, Vestige!');
     }
 }
 ```
@@ -160,9 +161,11 @@ return [
 - `Vestige\Http\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
 - `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
 - `Vestige\Http\MiddlewarePipeline` — PSR-15, lazy container resolution.
-- `Vestige\Http\Exceptions\*` — typed HTTP exceptions, `HttpStatus` / `HttpMethod` enums, RFC reason phrases.
+- `Vestige\Http\Exceptions\*` — typed HTTP exceptions, each behind `HttpExceptionInterface`; the ones that carry a status implement `HttpStatusExceptionInterface`.
+- `Vestige\Http\HttpStatus` — every code in the IANA registry with its reason phrase; `isError()` for 4xx and 5xx. `HttpException` and `Problem` only accept error statuses.
+- `Vestige\Http\HttpMethod` — HTTP method enum.
 - `Vestige\Http\ServerRequestReader` — builds the incoming PSR-7 request from PHP's globals.
-- `Vestige\Http\Response` — PSR-7 response built from status, headers and body.
+- `Vestige\Http\Response` — PSR-7 response built from an `HttpStatus`, headers and body.
 - `Vestige\Http\ResponseEmitter` — PSR-7 response emission, chunked body output, throws if headers already sent.
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.
