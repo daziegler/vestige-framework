@@ -13,7 +13,6 @@ use Vestige\Http\Exceptions\HeadersAlreadySentException;
 use Vestige\Http\Exceptions\HttpException;
 use Vestige\Http\Exceptions\HttpExceptionInterface;
 use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
-use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\Exceptions\UnauthorizedException;
@@ -23,7 +22,6 @@ use Vestige\Http\HttpMethod;
 use Vestige\Http\HttpStatus;
 
 #[CoversClass(HttpException::class)]
-#[CoversClass(InvalidRouteException::class)]
 #[CoversClass(HeadersAlreadySentException::class)]
 #[CoversClass(UnexpectedStatusException::class)]
 #[CoversClass(NotFoundException::class)]
@@ -49,12 +47,6 @@ final class HttpExceptionTest extends TestCase
         $this->expectException(UnexpectedStatusException::class);
 
         new class (HttpStatus::Ok, null, null, []) extends HttpException {};
-    }
-
-    #[Test]
-    public function invalid_route_exception_implements_the_marker(): void
-    {
-        self::assertInstanceOf(HttpExceptionInterface::class, InvalidRouteException::forNonController('NotAController'));
     }
 
     #[Test]

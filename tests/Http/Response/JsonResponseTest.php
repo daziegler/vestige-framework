@@ -7,8 +7,8 @@ namespace Vestige\Tests\Http\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Vestige\Http\Content\Exceptions\JsonEncodingException;
 use Vestige\Http\Content\JsonContent;
-use Vestige\Http\Exceptions\JsonEncodingException;
 use Vestige\Http\HttpStatus;
 use Vestige\Http\Response\JsonResponse;
 

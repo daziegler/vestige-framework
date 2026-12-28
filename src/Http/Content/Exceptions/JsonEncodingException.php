@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Http\Exceptions;
+namespace Vestige\Http\Content\Exceptions;
 
 use InvalidArgumentException;
 use JsonException;
 
-final class JsonEncodingException extends InvalidArgumentException implements HttpExceptionInterface
+final class JsonEncodingException extends InvalidArgumentException implements ContentExceptionInterface
 {
     public static function from(JsonException $jsonException): self
     {

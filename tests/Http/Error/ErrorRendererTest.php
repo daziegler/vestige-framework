@@ -14,10 +14,10 @@ use Vestige\Http\Error\ErrorRenderer;
 use Vestige\Http\Error\Format\HtmlErrorFormatRenderer;
 use Vestige\Http\Error\Format\JsonProblemFormatRenderer;
 use Vestige\Http\Error\Format\Responder;
-use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\HttpMethod;
+use Vestige\Http\Routing\Exceptions\InvalidRouteException;
 
 #[CoversClass(ErrorRenderer::class)]
 final class ErrorRendererTest extends TestCase

@@ -6,8 +6,8 @@ namespace Vestige\Http\Routing;
 
 use Psr\Http\Server\MiddlewareInterface;
 use Vestige\Http\ControllerInterface;
-use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\HttpMethod;
+use Vestige\Http\Routing\Exceptions\InvalidRouteException;
 
 final readonly class Route
 {

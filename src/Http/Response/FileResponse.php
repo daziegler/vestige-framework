@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Vestige\Http\Response;
 
+use Vestige\Http\Content\Exceptions\UnreadableFileException;
 use Vestige\Http\Content\FileContent;
 use Vestige\Http\Exceptions\ReservedHeaderException;
-use Vestige\Http\Exceptions\UnreadableFileException;
 use Vestige\Http\HttpStatus;
 use Vestige\Http\Response;
 

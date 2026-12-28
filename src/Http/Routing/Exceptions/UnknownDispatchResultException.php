@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Http\Exceptions;
+namespace Vestige\Http\Routing\Exceptions;
 
 use LogicException;
 use Vestige\Http\Routing\DispatchResultInterface;
 
-final class UnknownDispatchResultException extends LogicException implements HttpExceptionInterface
+final class UnknownDispatchResultException extends LogicException implements RoutingExceptionInterface
 {
     public static function forResult(DispatchResultInterface $result): self
     {

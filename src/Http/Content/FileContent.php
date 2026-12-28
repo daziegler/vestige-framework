@@ -6,7 +6,7 @@ namespace Vestige\Http\Content;
 
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
-use Vestige\Http\Exceptions\UnreadableFileException;
+use Vestige\Http\Content\Exceptions\UnreadableFileException;
 
 final readonly class FileContent implements ContentInterface
 {

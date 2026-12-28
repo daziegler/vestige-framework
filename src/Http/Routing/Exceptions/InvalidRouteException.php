@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Http\Exceptions;
+namespace Vestige\Http\Routing\Exceptions;
 
 use InvalidArgumentException;
 use Psr\Http\Server\MiddlewareInterface;
 use Vestige\Http\ControllerInterface;
 
-final class InvalidRouteException extends InvalidArgumentException implements HttpExceptionInterface
+final class InvalidRouteException extends InvalidArgumentException implements RoutingExceptionInterface
 {
     public static function forNonController(string $class): self
     {

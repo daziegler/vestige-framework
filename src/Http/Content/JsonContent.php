@@ -7,7 +7,7 @@ namespace Vestige\Http\Content;
 use JsonException;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
-use Vestige\Http\Exceptions\JsonEncodingException;
+use Vestige\Http\Content\Exceptions\JsonEncodingException;
 
 final readonly class JsonContent implements ContentInterface
 {

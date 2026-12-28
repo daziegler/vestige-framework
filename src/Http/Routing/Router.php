@@ -10,8 +10,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Vestige\Container\ContainerInterface;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
-use Vestige\Http\Exceptions\UnknownDispatchResultException;
 use Vestige\Http\MiddlewarePipeline;
+use Vestige\Http\Routing\Exceptions\UnknownDispatchResultException;
 
 final readonly class Router implements RequestHandlerInterface
 {

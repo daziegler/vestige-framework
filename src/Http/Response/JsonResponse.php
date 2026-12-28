@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Vestige\Http\Response;
 
+use Vestige\Http\Content\Exceptions\JsonEncodingException;
 use Vestige\Http\Content\JsonContent;
-use Vestige\Http\Exceptions\JsonEncodingException;
 use Vestige\Http\Exceptions\ReservedHeaderException;
 use Vestige\Http\HttpStatus;
 use Vestige\Http\Response;

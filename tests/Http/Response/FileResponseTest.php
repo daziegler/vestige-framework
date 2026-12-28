@@ -8,9 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Vestige\Http\Content\Exceptions\UnreadableFileException;
 use Vestige\Http\Content\FileContent;
 use Vestige\Http\Exceptions\ReservedHeaderException;
-use Vestige\Http\Exceptions\UnreadableFileException;
 use Vestige\Http\Response\ContentDisposition;
 use Vestige\Http\Response\FileResponse;
 
