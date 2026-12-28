@@ -19,7 +19,7 @@ final class KernelEnvironmentTest extends TestCase
     #[Test]
     public function environment_is_resolved_after_loading_dot_env(): void
     {
-        $kernel = new Kernel(basePath: __DIR__ . '/apps/env-app', providers: []);
+        $kernel = new Kernel(basePath: __DIR__ . '/apps/env-app');
         $kernel->boot();
 
         $request = new Psr17Factory()->createServerRequest('GET', '/');

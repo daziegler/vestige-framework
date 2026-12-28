@@ -12,7 +12,7 @@ require __DIR__ . '/../vendor/autoload.php';
 $psr17 = new Psr17Factory();
 $request = new ServerRequestCreator($psr17, $psr17, $psr17, $psr17)->fromGlobals();
 
-$kernel = new Kernel(basePath: dirname(__DIR__), providers: []);
+$kernel = new Kernel(basePath: dirname(__DIR__));
 $kernel->boot();
 $response = $kernel->handle($request);
 
