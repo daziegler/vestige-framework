@@ -32,12 +32,7 @@ final readonly class ErrorHandlerMiddleware implements MiddlewareInterface
 
     private function log(Throwable $throwable): void
     {
-        $shouldLog = match (true) {
-            $throwable instanceof HttpStatusExceptionInterface => $throwable->getStatusCode()->isServerError(),
-            default => true,
-        };
-
-        if ($shouldLog === false) {
+        if ($throwable instanceof HttpStatusExceptionInterface && $throwable->getStatusCode()->isClientError()) {
             return;
         }
 

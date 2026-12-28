@@ -18,6 +18,7 @@ use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\HttpMethod;
 use Vestige\Http\Routing\Exceptions\InvalidRouteException;
+use Vestige\Tests\Http\Error\Fixtures\NonErrorStatusException;
 
 #[CoversClass(ErrorRenderer::class)]
 final class ErrorRendererTest extends TestCase
@@ -92,6 +93,19 @@ final class ErrorRendererTest extends TestCase
         $response = $this->renderer()->render($exception, $this->request('/x', 'application/json'));
 
         self::assertSame(500, $response->getStatusCode());
+    }
+
+    /**
+     * Problem rejects a status that is not an error, so handing it this exception would throw inside the error
+     * handler. The exception's headers, here a Location, don't belong on a 500 either.
+     */
+    #[Test]
+    public function maps_a_status_exception_with_a_non_error_status_to_a_500_problem(): void
+    {
+        $response = $this->renderer()->render(new NonErrorStatusException(), $this->request('/x', 'application/json'));
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertFalse($response->hasHeader('Location'));
     }
 
     #[Test]

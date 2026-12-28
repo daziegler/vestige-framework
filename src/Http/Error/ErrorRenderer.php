@@ -22,9 +22,10 @@ final readonly class ErrorRenderer implements ErrorRendererInterface
     public function render(Throwable $throwable, ServerRequestInterface $request): ResponseInterface
     {
         $path = $request->getUri()->getPath();
+        $errorStatusException = $this->errorStatusException($throwable);
 
-        if ($throwable instanceof HttpStatusExceptionInterface) {
-            $problem = Problem::fromHttpException($throwable, $request);
+        if ($errorStatusException !== null) {
+            $problem = Problem::fromHttpException($errorStatusException, $request);
         } else {
             $problem = new Problem(
                 status  : HttpStatus::InternalServerError,
@@ -35,13 +36,22 @@ final readonly class ErrorRenderer implements ErrorRendererInterface
 
         $response = $this->negotiate($request->getHeaderLine('Accept'))->render($problem, $throwable);
 
-        if ($throwable instanceof HttpStatusExceptionInterface) {
-            foreach ($throwable->getHeaders() as $name => $value) {
+        if ($errorStatusException !== null) {
+            foreach ($errorStatusException->getHeaders() as $name => $value) {
                 $response = $response->withHeader($name, $value);
             }
         }
 
         return $response;
+    }
+
+    private function errorStatusException(Throwable $throwable): ?HttpStatusExceptionInterface
+    {
+        if ($throwable instanceof HttpStatusExceptionInterface && $throwable->getStatusCode()->isError()) {
+            return $throwable;
+        }
+
+        return null;
     }
 
     private function negotiate(string $accept): FormatRendererInterface

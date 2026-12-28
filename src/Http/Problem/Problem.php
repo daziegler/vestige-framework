@@ -37,6 +37,9 @@ final readonly class Problem
         return new self(status: $status, title: $status->reasonPhrase());
     }
 
+    /**
+     * @throws UnexpectedStatusException when the exception's status is not 4xx or 5xx
+     */
     public static function fromHttpException(HttpStatusExceptionInterface $exception, ServerRequestInterface $request): self
     {
         $status = $exception->getStatusCode();
