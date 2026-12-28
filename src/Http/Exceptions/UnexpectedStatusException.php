@@ -17,4 +17,13 @@ final class UnexpectedStatusException extends InvalidArgumentException implement
             $status->reasonPhrase(),
         ));
     }
+
+    public static function notARedirection(HttpStatus $status): self
+    {
+        return new self(sprintf(
+            '%d %s is not a redirection status; expected 3xx.',
+            $status->value,
+            $status->reasonPhrase(),
+        ));
+    }
 }

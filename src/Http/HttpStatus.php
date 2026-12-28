@@ -67,6 +67,7 @@ enum HttpStatus: int
     case LoopDetected = 508;
     case NetworkAuthenticationRequired = 511;
 
+    private const int REDIRECTION_START = 300;
     private const int CLIENT_ERROR_START = 400;
     private const int SERVER_ERROR_START = 500;
 
@@ -134,6 +135,11 @@ enum HttpStatus: int
             self::LoopDetected => 'Loop Detected',
             self::NetworkAuthenticationRequired => 'Network Authentication Required',
         };
+    }
+
+    public function isRedirection(): bool
+    {
+        return $this->value >= self::REDIRECTION_START && $this->value < self::CLIENT_ERROR_START;
     }
 
     public function isClientError(): bool

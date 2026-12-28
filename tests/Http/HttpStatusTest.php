@@ -83,22 +83,22 @@ final class HttpStatusTest extends TestCase
     }
 
     /**
-     * Status, isClientError, isServerError, isError: the first and last case of each class.
+     * Status, isRedirection, isClientError, isServerError, isError: the first and last case of each class.
      *
-     * @return iterable<string, array{HttpStatus, bool, bool, bool}>
+     * @return iterable<string, array{HttpStatus, bool, bool, bool, bool}>
      */
     public static function statusClasses(): iterable
     {
-        yield '100' => [HttpStatus::Continue, false, false, false];
-        yield '103' => [HttpStatus::EarlyHints, false, false, false];
-        yield '200' => [HttpStatus::Ok, false, false, false];
-        yield '226' => [HttpStatus::ImUsed, false, false, false];
-        yield '300' => [HttpStatus::MultipleChoices, false, false, false];
-        yield '308' => [HttpStatus::PermanentRedirect, false, false, false];
-        yield '400' => [HttpStatus::BadRequest, true, false, true];
-        yield '451' => [HttpStatus::UnavailableForLegalReasons, true, false, true];
-        yield '500' => [HttpStatus::InternalServerError, false, true, true];
-        yield '511' => [HttpStatus::NetworkAuthenticationRequired, false, true, true];
+        yield '100' => [HttpStatus::Continue, false, false, false, false];
+        yield '103' => [HttpStatus::EarlyHints, false, false, false, false];
+        yield '200' => [HttpStatus::Ok, false, false, false, false];
+        yield '226' => [HttpStatus::ImUsed, false, false, false, false];
+        yield '300' => [HttpStatus::MultipleChoices, true, false, false, false];
+        yield '308' => [HttpStatus::PermanentRedirect, true, false, false, false];
+        yield '400' => [HttpStatus::BadRequest, false, true, false, true];
+        yield '451' => [HttpStatus::UnavailableForLegalReasons, false, true, false, true];
+        yield '500' => [HttpStatus::InternalServerError, false, false, true, true];
+        yield '511' => [HttpStatus::NetworkAuthenticationRequired, false, false, true, true];
     }
 
     #[Test]
@@ -119,10 +119,12 @@ final class HttpStatusTest extends TestCase
     #[DataProvider('statusClasses')]
     public function classifies_the_status(
         HttpStatus $status,
+        bool $isRedirection,
         bool $isClientError,
         bool $isServerError,
         bool $isError,
     ): void {
+        self::assertSame($isRedirection, $status->isRedirection());
         self::assertSame($isClientError, $status->isClientError());
         self::assertSame($isServerError, $status->isServerError());
         self::assertSame($isError, $status->isError());

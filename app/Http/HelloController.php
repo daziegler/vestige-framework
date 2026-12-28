@@ -7,13 +7,12 @@ namespace App\Http;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Vestige\Http\ControllerInterface;
-use Vestige\Http\HttpStatus;
-use Vestige\Http\Response;
+use Vestige\Http\HtmlResponse;
 
 final class HelloController implements ControllerInterface
 {
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        return new Response(HttpStatus::Ok, ['Content-Type' => 'text/plain'], 'Hello, Vestige!');
+        return new HtmlResponse('<h1>Hello, Vestige!</h1>');
     }
 }

@@ -79,14 +79,13 @@ namespace App\Http;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Vestige\Http\ControllerInterface;
-use Vestige\Http\HttpStatus;
-use Vestige\Http\Response;
+use Vestige\Http\HtmlResponse;
 
 final class HelloController implements ControllerInterface
 {
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        return new Response(HttpStatus::Ok, ['Content-Type' => 'text/plain'], 'Hello, Vestige!');
+        return new HtmlResponse('<h1>Hello, Vestige!</h1>');
     }
 }
 ```
@@ -170,7 +169,7 @@ return [
 - `Vestige\Http\HttpStatus` — every code in the IANA registry with its reason phrase; `isError()` for 4xx and 5xx. `HttpException` and `Problem` only accept error statuses.
 - `Vestige\Http\HttpMethod` — HTTP method enum.
 - `Vestige\Http\ServerRequestReader` — builds the incoming PSR-7 request from PHP's globals.
-- `Vestige\Http\Response` — PSR-7 response built from an `HttpStatus`, headers and body.
+- `Vestige\Http\Response` — abstract PSR-7 response built from an `HttpStatus`, content and headers. `JsonResponse`, `HtmlResponse`, `RedirectResponse` and `EmptyResponse` extend it; for another format, implement `Vestige\Http\Content\ContentInterface` and extend `Response` the same way. `Content-Type` comes only from the content.
 - `Vestige\Http\ResponseEmitter` — PSR-7 response emission, chunked body output, throws if headers already sent.
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.
