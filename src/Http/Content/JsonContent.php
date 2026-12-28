@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Vestige\Http\Content;
 
 use JsonException;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\StreamInterface;
 use Vestige\Http\Exceptions\JsonEncodingException;
 
 final readonly class JsonContent implements ContentInterface
@@ -30,8 +32,8 @@ final readonly class JsonContent implements ContentInterface
         return self::CONTENT_TYPE;
     }
 
-    public function body(): string
+    public function stream(StreamFactoryInterface $streamFactory): StreamInterface
     {
-        return $this->json;
+        return $streamFactory->createStream($this->json);
     }
 }

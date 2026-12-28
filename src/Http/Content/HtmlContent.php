@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Vestige\Http\Content;
 
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\StreamInterface;
+
 final readonly class HtmlContent implements ContentInterface
 {
     private const string CONTENT_TYPE = 'text/html; charset=utf-8';
@@ -15,8 +18,8 @@ final readonly class HtmlContent implements ContentInterface
         return self::CONTENT_TYPE;
     }
 
-    public function body(): string
+    public function stream(StreamFactoryInterface $streamFactory): StreamInterface
     {
-        return $this->html;
+        return $streamFactory->createStream($this->html);
     }
 }

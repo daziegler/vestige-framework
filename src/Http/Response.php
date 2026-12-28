@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vestige\Http;
 
+use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\Response as NyholmResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
@@ -28,8 +29,9 @@ abstract readonly class Response implements ResponseInterface
 
         $body = '';
         if ($content !== null) {
+            $streamFactory = new Psr17Factory();
             $headers[self::CONTENT_TYPE_HEADER] = $content->contentType();
-            $body = $content->body();
+            $body = $content->stream($streamFactory);
         }
 
         $this->response = new NyholmResponse(
