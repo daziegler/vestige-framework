@@ -36,7 +36,7 @@ final class SessionCookieTest extends TestCase
     {
         $sessionCookie = self::sessionCookie(secure: true, sameSite: SameSite::Lax);
 
-        $cookie = $sessionCookie->liveCookie('abc', new SessionLifetime(seconds: 7200));
+        $cookie = $sessionCookie->liveCookie('abc', SessionLifetime::seconds(7200));
 
         self::assertSame('vestige_session', $sessionCookie->name());
         self::assertSame('vestige_session=abc; Max-Age=7200; Path=/; Secure; HttpOnly; SameSite=Lax', (string) $cookie);

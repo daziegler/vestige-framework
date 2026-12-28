@@ -18,7 +18,7 @@ return [
             httpOnly: true,
             sameSite: SameSite::Lax,
         ),
-        lifetime: new SessionLifetime(seconds: 7200),
+        lifetime: SessionLifetime::hours(2),
         storageDir: sys_get_temp_dir() . '/vestige_sessions',
         garbageCollection: GarbageCollection::oneIn(100),
     ),
