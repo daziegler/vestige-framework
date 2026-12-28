@@ -127,6 +127,31 @@ return [
 
 Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddleware` first so it catches failures from every later middleware. With `SessionMiddleware` after it, session writes from a request that throws are discarded.
 
+An app that registers `SessionProvider` needs `config/session.php` with a `SessionOptions` under `options`. Every option is required except `cookieDomain`; `SessionProvider` throws at boot when `options` is missing or not a `SessionOptions`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Vestige\Environment;
+use Vestige\Http\SameSite;
+use Vestige\Session\SessionOptions;
+
+return [
+    'options' => new SessionOptions(
+        cookieName: 'vestige_session',
+        cookiePath: '/',
+        cookieSecure: Environment::fromGlobals() !== Environment::Development,
+        cookieHttpOnly: true,
+        cookieSameSite: SameSite::Lax,
+        lifetime: 7200,
+        storageDir: sys_get_temp_dir() . '/vestige_sessions',
+        gcDivisor: 100,
+    ),
+];
+```
+
 ## Features
 
 - `Vestige\Kernel` — explicit `boot()` that loads `.env`, PSR-15 `RequestHandlerInterface`, no static state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
