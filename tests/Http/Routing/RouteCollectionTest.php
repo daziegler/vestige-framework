@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Http;
+namespace Vestige\Tests\Http\Routing;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\HttpMethod;
-use Vestige\Http\Route;
-use Vestige\Http\RouteCollection;
+use Vestige\Http\Routing\Route;
+use Vestige\Http\Routing\RouteCollection;
 use Vestige\Tests\Http\Fixtures\HelloController;
 
 #[CoversClass(RouteCollection::class)]

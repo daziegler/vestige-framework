@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Http;
+namespace Vestige\Tests\Http\Routing;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use stdClass;
 use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\HttpMethod;
-use Vestige\Http\Route;
+use Vestige\Http\Routing\Route;
 use Vestige\Tests\Http\Fixtures\HelloController;
 use Vestige\Tests\Http\Fixtures\HelloMiddleware;
 

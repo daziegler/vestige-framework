@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Http;
+namespace Vestige\Tests\Http\Response;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\Content\HtmlContent;
-use Vestige\Http\HtmlResponse;
 use Vestige\Http\HttpStatus;
+use Vestige\Http\Response\HtmlResponse;
 
 #[CoversClass(HtmlResponse::class)]
 #[CoversClass(HtmlContent::class)]

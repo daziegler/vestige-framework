@@ -8,8 +8,6 @@ use FastRoute\Dispatcher as FastRouteContract;
 use FastRoute\RouteCollector;
 use Vestige\Http\Exceptions\UnknownDispatchResultException;
 use Vestige\Http\HttpMethod;
-use Vestige\Http\Route;
-use Vestige\Http\RouteCollection;
 
 use function FastRoute\simpleDispatcher;
 

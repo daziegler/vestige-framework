@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Http;
+namespace Vestige\Http\Routing;
 
 use Psr\Http\Server\MiddlewareInterface;
+use Vestige\Http\ControllerInterface;
 use Vestige\Http\Exceptions\InvalidRouteException;
+use Vestige\Http\HttpMethod;
 
 final readonly class Route
 {

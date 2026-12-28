@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Http;
+namespace Vestige\Tests\Http\Routing;
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -12,12 +12,12 @@ use Vestige\Container\Container;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\Exceptions\UnknownDispatchResultException;
-use Vestige\Http\Route;
-use Vestige\Http\RouteCollection;
-use Vestige\Http\Router;
 use Vestige\Http\Routing\DispatcherInterface;
 use Vestige\Http\Routing\DispatchResultInterface;
 use Vestige\Http\Routing\FastRouteDispatcher;
+use Vestige\Http\Routing\Route;
+use Vestige\Http\Routing\RouteCollection;
+use Vestige\Http\Routing\Router;
 use Vestige\Tests\Http\Fixtures\HelloController;
 use Vestige\Tests\Http\Fixtures\NameEchoController;
 

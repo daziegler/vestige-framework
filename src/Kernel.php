@@ -16,9 +16,9 @@ use Vestige\Exceptions\KernelNotBootedException;
 use Vestige\Exceptions\RoutesFileException;
 use Vestige\Http\MiddlewarePipeline;
 use Vestige\Http\NyholmPsr17Provider;
-use Vestige\Http\RouteCollection;
-use Vestige\Http\Router;
 use Vestige\Http\Routing\FastRouteDispatcher;
+use Vestige\Http\Routing\RouteCollection;
+use Vestige\Http\Routing\Router;
 
 final class Kernel implements RequestHandlerInterface
 {

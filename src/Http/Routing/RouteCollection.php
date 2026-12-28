@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Http;
+namespace Vestige\Http\Routing;
 
 final readonly class RouteCollection
 {

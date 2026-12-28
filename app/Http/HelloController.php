@@ -7,7 +7,7 @@ namespace App\Http;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Vestige\Http\ControllerInterface;
-use Vestige\Http\HtmlResponse;
+use Vestige\Http\Response\HtmlResponse;
 
 final class HelloController implements ControllerInterface
 {

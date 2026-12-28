@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Http;
+namespace Vestige\Http\Response;
 
 use Vestige\Http\Exceptions\ReservedHeaderException;
 use Vestige\Http\Exceptions\UnexpectedStatusException;
+use Vestige\Http\HttpStatus;
+use Vestige\Http\Response;
 
 final readonly class RedirectResponse extends Response
 {

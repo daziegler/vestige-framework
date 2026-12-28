@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Http;
+namespace Vestige\Tests\Http\Response;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Vestige\Http\Content\JsonContent;
 use Vestige\Http\Exceptions\JsonEncodingException;
 use Vestige\Http\HttpStatus;
-use Vestige\Http\JsonResponse;
+use Vestige\Http\Response\JsonResponse;
 
 #[CoversClass(JsonResponse::class)]
 #[CoversClass(JsonContent::class)]

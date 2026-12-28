@@ -59,8 +59,8 @@ new ResponseEmitter()->emit($response);
 declare(strict_types=1);
 
 use App\Http\HelloController;
-use Vestige\Http\Route;
-use Vestige\Http\RouteCollection;
+use Vestige\Http\Routing\Route;
+use Vestige\Http\Routing\RouteCollection;
 
 return new RouteCollection([
     Route::get('/', HelloController::class),
@@ -79,7 +79,7 @@ namespace App\Http;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Vestige\Http\ControllerInterface;
-use Vestige\Http\HtmlResponse;
+use Vestige\Http\Response\HtmlResponse;
 
 final class HelloController implements ControllerInterface
 {
@@ -162,14 +162,14 @@ return [
 - `Vestige\Config\Config` — PHP arrays from `config/`, dot-notation access, `get()` strict vs `getOr()` fallback.
 - `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring by type, generic typed `get()`. Every service is shared: one instance per kernel, so one per request only when each request boots its own kernel. `bind($id, Foo::class)` resolves `Foo` through the container; `register(Foo::class)` autowires it and throws when `Foo` can't be instantiated, such as an interface or an abstract class. `bind()` and `register()` throw on an id that is already bound; `replace()` overrides an existing binding and throws on an unbound one, including an autowired class nobody bound.
 - `Vestige\Container\ServiceProviderInterface` — Vestige-native: `register(ContainerInterface): void`.
-- `Vestige\Http\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
-- `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
+- `Vestige\Http\Routing\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
+- `Vestige\Http\Routing\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
 - `Vestige\Http\MiddlewarePipeline` — PSR-15, lazy container resolution.
 - `Vestige\Http\Exceptions\*` — typed HTTP exceptions, each behind `HttpExceptionInterface`; the ones that carry a status implement `HttpStatusExceptionInterface`.
 - `Vestige\Http\HttpStatus` — every code in the IANA registry with its reason phrase; `isError()` for 4xx and 5xx. `HttpException` and `Problem` only accept error statuses.
 - `Vestige\Http\HttpMethod` — HTTP method enum.
 - `Vestige\Http\ServerRequestReader` — builds the incoming PSR-7 request from PHP's globals.
-- `Vestige\Http\Response` — abstract PSR-7 response built from an `HttpStatus`, content and headers. `JsonResponse`, `HtmlResponse`, `RedirectResponse` and `EmptyResponse` extend it; for another format, implement `Vestige\Http\Content\ContentInterface` and extend `Response` the same way. `Content-Type` comes only from the content.
+- `Vestige\Http\Response` — abstract PSR-7 response built from an `HttpStatus`, content and headers. `Vestige\Http\Response\JsonResponse`, `HtmlResponse`, `RedirectResponse` and `EmptyResponse` extend it; for another format, implement `Vestige\Http\Content\ContentInterface` and extend `Response` the same way. `Content-Type` comes only from the content.
 - `Vestige\Http\ResponseEmitter` — PSR-7 response emission, chunked body output, throws if headers already sent.
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.

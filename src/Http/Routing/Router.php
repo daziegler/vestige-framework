@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Http;
+namespace Vestige\Http\Routing;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -11,10 +11,7 @@ use Vestige\Container\ContainerInterface;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\Exceptions\UnknownDispatchResultException;
-use Vestige\Http\Routing\DispatcherInterface;
-use Vestige\Http\Routing\Found;
-use Vestige\Http\Routing\MethodNotAllowed;
-use Vestige\Http\Routing\NotFound;
+use Vestige\Http\MiddlewarePipeline;
 
 final readonly class Router implements RequestHandlerInterface
 {

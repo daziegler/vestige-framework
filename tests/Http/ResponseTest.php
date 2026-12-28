@@ -11,11 +11,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
-use Vestige\Http\EmptyResponse;
 use Vestige\Http\Exceptions\ReservedHeaderException;
-use Vestige\Http\HtmlResponse;
 use Vestige\Http\HttpStatus;
 use Vestige\Http\Response;
+use Vestige\Http\Response\EmptyResponse;
+use Vestige\Http\Response\HtmlResponse;
 
 #[CoversClass(Response::class)]
 #[CoversClass(ReservedHeaderException::class)]

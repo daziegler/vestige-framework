@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Http;
+namespace Vestige\Tests\Http\Response;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Vestige\Http\Exceptions\ReservedHeaderException;
 use Vestige\Http\Exceptions\UnexpectedStatusException;
 use Vestige\Http\HttpStatus;
-use Vestige\Http\RedirectResponse;
+use Vestige\Http\Response\RedirectResponse;
 
 #[CoversClass(RedirectResponse::class)]
 #[CoversClass(UnexpectedStatusException::class)]
