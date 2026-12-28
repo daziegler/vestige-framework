@@ -176,7 +176,8 @@ final readonly class FileSessionStorage implements SessionStorageInterface
             throw SessionStorageException::invalidId($id);
         }
 
-        return $this->dir . '/' . $id;
+        // Paths end up in logs, where a live session ID would let a reader take over the session.
+        return $this->dir . '/' . hash('sha256', $id);
     }
 
     private function removeIfExists(string $path): void

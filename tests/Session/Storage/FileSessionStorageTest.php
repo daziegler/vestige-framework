@@ -49,6 +49,11 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
         rmdir($this->dir);
     }
 
+    private function sessionFile(): string
+    {
+        return $this->dir . '/' . hash('sha256', self::ID);
+    }
+
     public static function setUpBeforeClass(): void
     {
         UnopenableFiles::register();
@@ -65,7 +70,7 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public function corrupt_json_reads_as_null(): void
     {
         $this->storage->write(self::ID, ['user' => 42], 100);
-        file_put_contents($this->dir . '/' . self::ID, '{not json');
+        file_put_contents($this->sessionFile(), '{not json');
 
         self::assertNull($this->storage->read(self::ID));
     }
@@ -74,7 +79,7 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public function valid_json_that_is_not_an_array_reads_as_null(): void
     {
         $this->storage->write(self::ID, ['user' => 42], 100);
-        file_put_contents($this->dir . '/' . self::ID, '"5"');
+        file_put_contents($this->sessionFile(), '"5"');
 
         self::assertNull($this->storage->read(self::ID));
     }
@@ -83,7 +88,7 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public function payload_without_envelope_reads_as_null(): void
     {
         $this->storage->write(self::ID, ['user' => 42], 100);
-        file_put_contents($this->dir . '/' . self::ID, '{"user": 42}');
+        file_put_contents($this->sessionFile(), '{"user": 42}');
 
         self::assertNull($this->storage->read(self::ID));
     }
@@ -101,7 +106,7 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     {
         $this->storage->write(self::ID, ['user' => 42], 100);
 
-        self::assertSame('0600', substr(sprintf('%o', fileperms($this->dir . '/' . self::ID)), -4));
+        self::assertSame('0600', substr(sprintf('%o', fileperms($this->sessionFile())), -4));
     }
 
     #[Test]
@@ -176,7 +181,7 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public function read_that_fails_after_opening_the_file_throws_with_the_reason(): void
     {
         mkdir($this->dir);
-        symlink('/proc/self/mem', $this->dir . '/' . self::ID);
+        symlink('/proc/self/mem', $this->sessionFile());
 
         $this->expectException(SessionStorageException::class);
         $this->expectExceptionMessage('Input/output error');
@@ -199,11 +204,49 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public function gc_keeps_a_file_it_cannot_read(): void
     {
         $this->storage->write(self::ID, ['user' => 42], 100);
-        chmod($this->dir . '/' . self::ID, 0);
+        chmod($this->sessionFile(), 0);
 
         $this->storage->gc();
 
-        self::assertFileExists($this->dir . '/' . self::ID);
+        self::assertFileExists($this->sessionFile());
+    }
+
+    /**
+     * Paths end up in logs, and whoever reads a live session ID there can take over the session.
+     */
+    #[Test]
+    #[DataProvider('failingCalls')]
+    public function failures_do_not_reveal_the_session_id(Closure $call): void
+    {
+        $storage = new FileSessionStorage(UnopenableFiles::DIRECTORY, $this->clock);
+
+        try {
+            $call($storage);
+            self::fail('The call did not fail.');
+        } catch (SessionStorageException $sessionStorageException) {
+            self::assertStringNotContainsString(self::ID, $sessionStorageException->getMessage());
+        }
+    }
+
+    /** @return iterable<string, array{Closure(SessionStorageInterface): mixed}> */
+    public static function failingCalls(): iterable
+    {
+        yield 'read' => [static fn(SessionStorageInterface $storage): ?array => $storage->read(self::ID)];
+        yield 'write' => [static fn(SessionStorageInterface $storage) => $storage->write(self::ID, [], 100)];
+        yield 'touch' => [static fn(SessionStorageInterface $storage) => $storage->touch(self::ID)];
+    }
+
+    #[Test]
+    public function gc_removes_an_expired_file_named_after_the_session_id_by_an_older_version(): void
+    {
+        $this->storage->write(self::ID, ['user' => 42], 100);
+        $oldFile = $this->dir . '/' . self::ID;
+        rename($this->sessionFile(), $oldFile);
+        $this->clock->advance(101);
+
+        $this->storage->gc();
+
+        self::assertFileDoesNotExist($oldFile);
     }
 
     #[Test]
@@ -220,11 +263,11 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public function gc_removes_a_corrupt_file(): void
     {
         $this->storage->write(self::ID, ['user' => 42], 100);
-        file_put_contents($this->dir . '/' . self::ID, '{not json');
+        file_put_contents($this->sessionFile(), '{not json');
 
         $this->storage->gc();
 
-        self::assertFileDoesNotExist($this->dir . '/' . self::ID);
+        self::assertFileDoesNotExist($this->sessionFile());
     }
 
     #[Test]
@@ -240,14 +283,14 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     #[Test]
     public function failed_rename_throws_a_storage_exception_and_leaves_no_temp_file_while_php_errors_throw(): void
     {
-        mkdir($this->dir . '/' . self::ID, 0700, true);
+        mkdir($this->sessionFile(), 0700, true);
 
         try {
             WithPhpErrorHandler::run(fn() => $this->storage->write(self::ID, ['user' => 42], 100));
             self::fail('The failed rename was not reported.');
         } catch (SessionStorageException $sessionStorageException) {
             self::assertStringContainsString('Is a directory', $sessionStorageException->getMessage());
-            self::assertSame([$this->dir . '/' . self::ID], glob($this->dir . '/*'));
+            self::assertSame([$this->sessionFile()], glob($this->dir . '/*'));
         }
     }
 }

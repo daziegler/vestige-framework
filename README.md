@@ -164,6 +164,8 @@ return [
 
 A session file that exists but can't be read or extended, for example because its owner changed, throws `SessionStorageException`. The visitor gets a logged 500 instead of being logged out silently, and garbage collection leaves the file alone.
 
+Session files are named after the SHA-256 hash of the session ID, so a path in a log doesn't reveal the ID.
+
 ## Features
 
 - `Vestige\Kernel` — explicit `boot()` that loads `.env`, PSR-15 `RequestHandlerInterface`, no static state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
