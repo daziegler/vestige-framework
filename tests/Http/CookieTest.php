@@ -90,6 +90,39 @@ final class CookieTest extends TestCase
         yield 'control characters' => [['value' => "v\x00"]];
     }
 
+    /**
+     * A browser reads "a=b=v" as a cookie named "a", so a name outside RFC 6265's token characters never comes back
+     * under the name it was set with.
+     */
+    #[Test]
+    #[DataProvider('invalidNames')]
+    public function rejects_a_name_that_is_not_a_token(string $name): void
+    {
+        $this->expectException(InvalidCookieException::class);
+
+        $this->cookie(name: $name);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function invalidNames(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'equals sign' => ['a=b'];
+        yield 'space' => ['a b'];
+        yield 'comma' => ['a,b'];
+        yield 'quote' => ['a"b'];
+        yield 'trailing line break' => ["sid\n"];
+        yield 'non-ascii' => ['süß'];
+    }
+
+    #[Test]
+    public function accepts_every_token_character_in_the_name(): void
+    {
+        $name = "__Host-Az09!#$%&'*+-.^_`|~";
+
+        self::assertSame($name, $this->cookie(name: $name)->name);
+    }
+
     #[Test]
     public function expired_carries_name_path_and_domain(): void
     {
