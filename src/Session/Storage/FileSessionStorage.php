@@ -7,6 +7,7 @@ namespace Vestige\Session\Storage;
 use FilesystemIterator;
 use Psr\Clock\ClockInterface;
 use SplFileInfo;
+use Vestige\Filesystem\FileOperation;
 use Vestige\Session\Exceptions\SessionStorageException;
 use Vestige\Session\SessionId;
 
@@ -20,12 +21,8 @@ final readonly class FileSessionStorage implements SessionStorageInterface
     public function read(string $id): ?array
     {
         $path = $this->path($id);
-        if (is_file($path) === false) {
-            return null;
-        }
-
-        $raw = @file_get_contents($path);
-        if ($raw === false) {
+        $raw = $this->contentsOf($path);
+        if ($raw === null) {
             return null;
         }
 
@@ -73,7 +70,11 @@ final readonly class FileSessionStorage implements SessionStorageInterface
             return;
         }
 
-        @touch($path, $this->clock->now()->getTimestamp());
+        $timestamp = $this->clock->now()->getTimestamp();
+        $touching = FileOperation::attempt(static fn(): bool => touch($path, $timestamp));
+        if ($touching->result === false) {
+            throw SessionStorageException::touchFailed($path, $touching->warning);
+        }
     }
 
     public function destroy(string $id): void
@@ -90,13 +91,48 @@ final readonly class FileSessionStorage implements SessionStorageInterface
         foreach (new FilesystemIterator($this->dir) as $file) {
             /** @var SplFileInfo $file */
             $path = $file->getPathname();
-            $raw = @file_get_contents($path);
-            $payload = $raw === false ? null : $this->decode($raw);
 
+            try {
+                $raw = $this->contentsOf($path);
+            } catch (SessionStorageException) {
+                // The session may still be live.
+                continue;
+            }
+
+            if ($raw === null) {
+                continue;
+            }
+
+            $payload = $this->decode($raw);
             if ($payload === null || $this->expired($path, $payload['ttl'])) {
                 $this->removeIfExists($path);
             }
         }
+    }
+
+    /**
+     * @return string|null null when the file does not exist
+     *
+     * @throws SessionStorageException when the file exists but can't be read
+     */
+    private function contentsOf(string $path): ?string
+    {
+        if (is_file($path) === false) {
+            return null;
+        }
+
+        $reading = FileOperation::attempt(static fn(): string|false => file_get_contents($path));
+        $contents = $reading->result;
+        if ($contents !== false && $reading->warning === null) {
+            return $contents;
+        }
+
+        clearstatcache(true, $path);
+        if (is_file($path) === false) {
+            return null;
+        }
+
+        throw SessionStorageException::readFailed($path, $reading->warning);
     }
 
     private function expired(string $path, int $ttl): bool

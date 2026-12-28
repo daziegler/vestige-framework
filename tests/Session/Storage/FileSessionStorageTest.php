@@ -13,6 +13,7 @@ use Vestige\Session\Storage\FileSessionStorage;
 use Vestige\Session\Storage\SessionStorageInterface;
 use Vestige\Tests\Clock\Fixtures\FrozenClock;
 use Vestige\Tests\Fixtures\UnopenableFiles;
+use Vestige\Tests\Fixtures\VanishingFiles;
 use Vestige\Tests\Fixtures\WithPhpErrorHandler;
 
 #[CoversClass(FileSessionStorage::class)]
@@ -51,11 +52,13 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public static function setUpBeforeClass(): void
     {
         UnopenableFiles::register();
+        VanishingFiles::register();
     }
 
     public static function tearDownAfterClass(): void
     {
         UnopenableFiles::unregister();
+        VanishingFiles::unregister();
     }
 
     #[Test]
@@ -146,22 +149,70 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     }
 
     #[Test]
-    public function file_that_cannot_be_opened_reads_as_null_while_php_errors_throw(): void
+    public function file_deleted_between_the_check_and_the_read_reads_as_null(): void
     {
-        $storage = new FileSessionStorage(UnopenableFiles::DIRECTORY, $this->clock);
+        $storage = new FileSessionStorage(VanishingFiles::DIRECTORY, $this->clock);
 
-        $data = WithPhpErrorHandler::run(static fn(): ?array => $storage->read(self::ID));
-
-        self::assertNull($data);
+        self::assertNull($storage->read(self::ID));
     }
 
     #[Test]
-    public function touch_ignores_a_file_it_cannot_change_while_php_errors_throw(): void
+    public function read_of_a_file_that_cannot_be_opened_throws_with_the_reason(): void
     {
-        $this->expectNotToPerformAssertions();
         $storage = new FileSessionStorage(UnopenableFiles::DIRECTORY, $this->clock);
 
-        WithPhpErrorHandler::run(static fn() => $storage->touch(self::ID));
+        $this->expectException(SessionStorageException::class);
+        $this->expectExceptionMessage('Failed to open stream');
+
+        $storage->read(self::ID);
+    }
+
+    /**
+     * PHP opens the file and then fails to read it, so file_get_contents() returns an empty string instead of false.
+     */
+    #[Test]
+    public function read_that_fails_after_opening_the_file_throws_with_the_reason(): void
+    {
+        mkdir($this->dir);
+        symlink('/proc/self/mem', $this->dir . '/' . self::ID);
+
+        $this->expectException(SessionStorageException::class);
+        $this->expectExceptionMessage('Input/output error');
+
+        $this->storage->read(self::ID);
+    }
+
+    #[Test]
+    public function touch_of_a_file_it_cannot_change_throws_with_the_reason(): void
+    {
+        $storage = new FileSessionStorage(UnopenableFiles::DIRECTORY, $this->clock);
+
+        $this->expectException(SessionStorageException::class);
+        $this->expectExceptionMessage('touch()');
+
+        $storage->touch(self::ID);
+    }
+
+    #[Test]
+    public function gc_keeps_a_file_it_cannot_read(): void
+    {
+        $this->storage->write(self::ID, ['user' => 42], 100);
+        chmod($this->dir . '/' . self::ID, 0);
+
+        $this->storage->gc();
+
+        self::assertFileExists($this->dir . '/' . self::ID);
+    }
+
+    #[Test]
+    public function gc_removes_a_corrupt_file(): void
+    {
+        $this->storage->write(self::ID, ['user' => 42], 100);
+        file_put_contents($this->dir . '/' . self::ID, '{not json');
+
+        $this->storage->gc();
+
+        self::assertFileDoesNotExist($this->dir . '/' . self::ID);
     }
 
     #[Test]

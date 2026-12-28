@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Vestige\Tests\Fixtures;
 
 /**
- * Stream wrapper for a directory whose files pass every check but can't be opened, created or touched, as when another
- * process deletes a file between the check and the read.
+ * Stream wrapper for a directory whose files pass every check but can't be opened, created or touched, as when they
+ * belong to another user or the process has too many files open.
  */
 final class UnopenableFiles
 {
