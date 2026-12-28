@@ -123,15 +123,16 @@ return [
 ];
 ```
 
-`APP_ENV` (`development`, `production`, `testing`) comes from the environment or `.env`; a real environment variable wins. `boot()` loads `.env` first, then config files and the container's `Environment` binding both read it through `Environment::fromGlobals()`. Unset or unknown values mean `production`.
+`APP_ENV` must be `development`, `production` or `testing`, set in the environment or in `.env`; a real environment variable wins. `boot()` loads `.env` before config files run and before the container binds `Environment`, so config files that read it through `Environment::fromGlobals()` see the same value. An unset, empty or unknown `APP_ENV` throws `EnvironmentException` at boot.
 
 Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddleware` first so it catches failures from every later middleware. With `SessionMiddleware` after it, session writes from a request that throws are discarded.
 
 ## Features
 
-- `Vestige\Kernel` — explicit `boot()`, PSR-15 `RequestHandlerInterface`, no global state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
-- `Vestige\Config\Config` — dotenv + PHP arrays, dot-notation access, `get()` strict vs `getOr()` fallback.
-- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring by type, generic typed `get()`. The kernel shares every service by default: one instance per kernel, so one per request only when each request boots its own kernel. `bind($id, Foo::class)` resolves `Foo` through the container; `register(Foo::class)` autowires it. `bind()` and `register()` throw on an id that is already bound; `replace()` overrides an existing binding and throws on an unbound one, including an autowired class nobody bound.
+- `Vestige\Kernel` — explicit `boot()` that loads `.env`, PSR-15 `RequestHandlerInterface`, no static state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
+- `Vestige\Environment` — `APP_ENV` as an enum (`Development`, `Production`, `Testing`), bound in the container after `.env` loads.
+- `Vestige\Config\Config` — PHP arrays from `config/`, dot-notation access, `get()` strict vs `getOr()` fallback.
+- `Vestige\Container\Container` — wraps `league/container` with reflection auto-wiring by type, generic typed `get()`. Every service is shared: one instance per kernel, so one per request only when each request boots its own kernel. `bind($id, Foo::class)` resolves `Foo` through the container; `register(Foo::class)` autowires it and throws when `Foo` can't be instantiated, such as an interface or an abstract class. `bind()` and `register()` throw on an id that is already bound; `replace()` overrides an existing binding and throws on an unbound one, including an autowired class nobody bound.
 - `Vestige\Container\ServiceProviderInterface` — Vestige-native: `register(ContainerInterface): void`.
 - `Vestige\Http\Route` / `RouteCollection` — immutable VOs, validation via `Route::create()`, varargs `withMiddleware()`.
 - `Vestige\Http\Router` — FastRoute adapter via `Vestige\Http\Routing\DispatcherInterface`, typed dispatch results, decoded path vars.
@@ -141,6 +142,7 @@ Middleware runs in list order, first entry outermost. Keep `ErrorHandlerMiddlewa
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.
 - `Vestige\Log\LoggingProvider` — PSR-3 `LoggerInterface` via Monolog, stderr stream handler.
+- `Vestige\Clock\SystemClock` — PSR-20 `ClockInterface`, current time in PHP's default timezone. `SessionProvider` binds it unless something already provides `ClockInterface`.
 - `Vestige\Session\*` — `SessionProvider` + `SessionMiddleware`, cookie-based IDs, file or in-memory storage behind `SessionStorageInterface`.
 
 ## Development
@@ -154,7 +156,7 @@ This repo is the `vestige/kernel` package; a dev-only demo app rides along (excl
 ├── public/index.php         # demo app: front controller
 ├── routes.php               # demo app: returns a RouteCollection
 ├── config/                  # demo app: config (PHP files returning arrays)
-└── app/                     # demo app: controllers, providers
+└── app/                     # demo app: controllers
 ```
 
 Requires Docker and [`just`](https://github.com/casey/just).
@@ -165,6 +167,7 @@ just composer install
 just up         # serve on http://localhost:8000
 just shell      # bash inside the dev container
 just test       # PHPUnit
+just coverage   # PHPUnit with the 99 % line-coverage gate
 just stan       # PHPStan
 just cs         # php-cs-fixer (dry-run)
 just cs-fix     # php-cs-fixer (apply)
