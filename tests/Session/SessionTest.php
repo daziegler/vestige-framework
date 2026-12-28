@@ -20,7 +20,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function fresh_session_is_clean(): void
     {
-        $session = new Session(self::ID, [], preExisting: false);
+        $session = new Session(id: self::ID, data: [], preExisting: false);
 
         self::assertFalse($session->isDirty());
         self::assertFalse($session->isDestroyed());
@@ -32,7 +32,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function get_returns_default_for_missing_key(): void
     {
-        $session = new Session(self::ID, [], preExisting: false);
+        $session = new Session(id: self::ID, data: [], preExisting: false);
 
         self::assertNull($session->get('missing'));
         self::assertSame('fallback', $session->get('missing', 'fallback'));
@@ -41,7 +41,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function set_stores_and_marks_dirty(): void
     {
-        $session = new Session(self::ID, [], preExisting: true);
+        $session = new Session(id: self::ID, data: [], preExisting: true);
 
         $session->set('user', 42);
 
@@ -54,7 +54,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function remove_unsets_and_marks_dirty(): void
     {
-        $session = new Session(self::ID, ['user' => 42], preExisting: true);
+        $session = new Session(id: self::ID, data: ['user' => 42], preExisting: true);
 
         $session->remove('user');
 
@@ -65,7 +65,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function remove_of_missing_key_stays_clean(): void
     {
-        $session = new Session(self::ID, [], preExisting: true);
+        $session = new Session(id: self::ID, data: [], preExisting: true);
 
         $session->remove('missing');
 
@@ -75,7 +75,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function clear_empties_and_marks_dirty(): void
     {
-        $session = new Session(self::ID, ['a' => 1, 'b' => 2], preExisting: true);
+        $session = new Session(id: self::ID, data: ['a' => 1, 'b' => 2], preExisting: true);
 
         $session->clear();
 
@@ -86,7 +86,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function clear_of_empty_session_stays_clean(): void
     {
-        $session = new Session(self::ID, [], preExisting: true);
+        $session = new Session(id: self::ID, data: [], preExisting: true);
 
         $session->clear();
 
@@ -96,7 +96,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function regenerate_swaps_id_keeps_data_and_remembers_origin(): void
     {
-        $session = new Session(self::ID, ['user' => 42], preExisting: true);
+        $session = new Session(id: self::ID, data: ['user' => 42], preExisting: true);
 
         $session->regenerate();
 
@@ -109,7 +109,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function double_regenerate_keeps_original_origin(): void
     {
-        $session = new Session(self::ID, [], preExisting: true);
+        $session = new Session(id: self::ID, data: [], preExisting: true);
 
         $session->regenerate();
         $session->regenerate();
@@ -120,7 +120,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function destroy_clears_data_and_marks_destroyed(): void
     {
-        $session = new Session(self::ID, ['user' => 42], preExisting: true);
+        $session = new Session(id: self::ID, data: ['user' => 42], preExisting: true);
 
         $session->destroy();
 
@@ -132,7 +132,7 @@ final class SessionTest extends TestCase
     #[DataProvider('mutations')]
     public function mutation_after_destroy_throws(Closure $mutation): void
     {
-        $session = new Session(self::ID, [], preExisting: true);
+        $session = new Session(id: self::ID, data: [], preExisting: true);
         $session->destroy();
 
         $this->expectException(SessionDestroyedException::class);
@@ -152,7 +152,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function reads_after_destroy_are_allowed(): void
     {
-        $session = new Session(self::ID, ['user' => 42], preExisting: true);
+        $session = new Session(id: self::ID, data: ['user' => 42], preExisting: true);
         $session->destroy();
 
         self::assertNull($session->get('user'));
@@ -164,7 +164,7 @@ final class SessionTest extends TestCase
     #[Test]
     public function destroy_is_idempotent(): void
     {
-        $session = new Session(self::ID, [], preExisting: true);
+        $session = new Session(id: self::ID, data: [], preExisting: true);
 
         $session->destroy();
         $session->destroy();

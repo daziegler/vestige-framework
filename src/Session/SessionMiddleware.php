@@ -56,12 +56,12 @@ final readonly class SessionMiddleware implements MiddlewareInterface
             return $this->freshSession();
         }
 
-        return new Session((string) $id, $data, preExisting: true);
+        return new Session(id: (string) $id, data: $data, preExisting: true);
     }
 
     private function freshSession(): Session
     {
-        return new Session((string) SessionId::generate(), [], preExisting: false);
+        return new Session(id: (string) SessionId::generate(), data: [], preExisting: false);
     }
 
     private function persist(Session $session, ResponseInterface $response, bool $clientSentCookie): ResponseInterface

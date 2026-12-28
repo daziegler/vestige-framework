@@ -19,7 +19,7 @@ final class SessionProxyTest extends TestCase
     public function delegates_to_current_session(): void
     {
         $context = new SessionContext();
-        $session = new Session('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', ['user' => 42], preExisting: true);
+        $session = new Session(id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', data: ['user' => 42], preExisting: true);
         $context->set($session);
         $proxy = new SessionProxy($context);
 
@@ -42,7 +42,7 @@ final class SessionProxyTest extends TestCase
     public function delegates_regenerate_and_destroy(): void
     {
         $context = new SessionContext();
-        $session = new Session('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', [], preExisting: true);
+        $session = new Session(id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', data: [], preExisting: true);
         $context->set($session);
         $proxy = new SessionProxy($context);
 
