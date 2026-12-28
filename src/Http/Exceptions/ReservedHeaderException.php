@@ -22,4 +22,9 @@ final class ReservedHeaderException extends InvalidArgumentException implements 
     {
         return new self('Content-Disposition comes from the file response; remove it from the headers.');
     }
+
+    public static function contentLength(): self
+    {
+        return new self('Content-Length comes from the file response; remove it from the headers.');
+    }
 }

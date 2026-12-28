@@ -40,6 +40,54 @@ final class FileResponseTest extends TestCase
     }
 
     #[Test]
+    public function sets_the_content_length_from_the_file(): void
+    {
+        $response = new FileResponse(
+            path: $this->path,
+            contentType: 'text/plain',
+            disposition: ContentDisposition::Attachment,
+            fileName: 'hello.txt',
+        );
+
+        self::assertSame('5', $response->getHeaderLine('Content-Length'));
+    }
+
+    /**
+     * The file is opened once when the response is built, so a file replaced by rename afterwards
+     * still sends the bytes that Content-Length announced.
+     */
+    #[Test]
+    public function keeps_sending_the_measured_file_when_the_path_is_replaced(): void
+    {
+        $response = new FileResponse(
+            path: $this->path,
+            contentType: 'text/plain',
+            disposition: ContentDisposition::Attachment,
+            fileName: 'hello.txt',
+        );
+        $replacement = $this->path . '.new';
+        file_put_contents($replacement, 'a much longer replacement');
+        rename($replacement, $this->path);
+
+        self::assertSame('5', $response->getHeaderLine('Content-Length'));
+        self::assertSame('hello', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function rejects_a_content_length_in_the_headers(): void
+    {
+        $this->expectException(ReservedHeaderException::class);
+
+        new FileResponse(
+            path: $this->path,
+            contentType: 'text/plain',
+            disposition: ContentDisposition::Attachment,
+            fileName: 'hello.txt',
+            headers: ['content-length' => '1'],
+        );
+    }
+
+    #[Test]
     #[DataProvider('dispositions')]
     public function sets_the_content_disposition(ContentDisposition $disposition, string $fileName, string $expected): void
     {
