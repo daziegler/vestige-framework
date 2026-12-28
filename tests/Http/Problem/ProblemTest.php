@@ -8,7 +8,9 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Vestige\Http\Exceptions\HttpException;
 use Vestige\Http\Exceptions\NotFoundException;
+use Vestige\Http\Exceptions\PublicMessageInterface;
 use Vestige\Http\Exceptions\UnexpectedStatusException;
 use Vestige\Http\Exceptions\UnprocessableContentException;
 use Vestige\Http\HttpStatus;
@@ -65,7 +67,48 @@ final class ProblemTest extends TestCase
     }
 
     #[Test]
-    public function from_http_exception_uses_public_message_as_detail_when_available(): void
+    public function for_request_derives_title_and_sets_instance_to_the_request_path(): void
+    {
+        $request = new Psr17Factory()->createServerRequest('GET', '/widgets/9');
+
+        $problem = Problem::forRequest(HttpStatus::InternalServerError, $request);
+
+        self::assertSame(HttpStatus::InternalServerError, $problem->getStatus());
+        self::assertSame('Internal Server Error', $problem->getTitle());
+        self::assertSame('/widgets/9', $problem->getInstance());
+        self::assertNull($problem->getDetail());
+    }
+
+    #[Test]
+    public function for_request_omits_instance_for_an_empty_path(): void
+    {
+        $factory = new Psr17Factory();
+        $request = $factory->createServerRequest('GET', $factory->createUri(''));
+
+        $problem = Problem::forRequest(HttpStatus::InternalServerError, $request);
+
+        self::assertNull($problem->getInstance());
+    }
+
+    #[Test]
+    public function from_http_exception_uses_the_public_message_as_detail(): void
+    {
+        $request = new Psr17Factory()->createServerRequest('GET', '/widgets/9');
+        $exception = new class (status: HttpStatus::Conflict) extends HttpException implements PublicMessageInterface {
+            public function getPublicMessage(): string
+            {
+                return 'The widget was changed by someone else.';
+            }
+        };
+
+        $problem = Problem::fromHttpException($exception, $request);
+
+        self::assertSame('The widget was changed by someone else.', $problem->getDetail());
+        self::assertSame('/widgets/9', $problem->getInstance());
+    }
+
+    #[Test]
+    public function from_http_exception_omits_detail_without_a_public_message(): void
     {
         $request = new Psr17Factory()->createServerRequest('GET', '/widgets/9');
         $exception = new UnprocessableContentException();

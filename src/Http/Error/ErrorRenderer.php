@@ -50,12 +50,7 @@ final readonly class ErrorRenderer implements ErrorRendererInterface
         ServerRequestInterface $request,
         FormatRendererInterface $formatRenderer,
     ): ResponseInterface {
-        $path = $request->getUri()->getPath();
-        $problem = new Problem(
-            status  : HttpStatus::InternalServerError,
-            title   : HttpStatus::InternalServerError->reasonPhrase(),
-            instance: $path === '' ? null : $path,
-        );
+        $problem = Problem::forRequest(HttpStatus::InternalServerError, $request);
 
         return $formatRenderer->render($problem, $throwable);
     }

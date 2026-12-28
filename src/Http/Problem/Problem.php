@@ -38,19 +38,32 @@ final readonly class Problem
     }
 
     /**
+     * @throws UnexpectedStatusException when $status is not 4xx or 5xx
+     */
+    public static function forRequest(HttpStatus $status, ServerRequestInterface $request): self
+    {
+        $problem = self::forStatus($status);
+        $path = $request->getUri()->getPath();
+        if ($path === '') {
+            return $problem;
+        }
+
+        return clone($problem, ['instance' => $path]);
+    }
+
+    /**
      * @throws UnexpectedStatusException when the exception's status is not 4xx or 5xx
      */
-    public static function fromHttpException(HttpStatusExceptionInterface $exception, ServerRequestInterface $request): self
-    {
-        $status = $exception->getStatusCode();
-        $path = $request->getUri()->getPath();
+    public static function fromHttpException(
+        HttpStatusExceptionInterface $exception,
+        ServerRequestInterface $request,
+    ): self {
+        $problem = self::forRequest($exception->getStatusCode(), $request);
+        if ($exception instanceof PublicMessageInterface) {
+            return clone($problem, ['detail' => $exception->getPublicMessage()]);
+        }
 
-        return new self(
-            status: $status,
-            title: $status->reasonPhrase(),
-            detail: $exception instanceof PublicMessageInterface ? $exception->getPublicMessage() : null,
-            instance: $path === '' ? null : $path,
-        );
+        return $problem;
     }
 
     public function withExtension(string $key, mixed $value): self
