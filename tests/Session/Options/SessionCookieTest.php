@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Session;
+namespace Vestige\Tests\Session\Options;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\Exceptions\InvalidCookieException;
 use Vestige\Http\SameSite;
-use Vestige\Session\SessionCookie;
-use Vestige\Session\SessionLifetime;
+use Vestige\Session\Options\SessionCookie;
+use Vestige\Session\Options\SessionLifetime;
 
 #[CoversClass(SessionCookie::class)]
 final class SessionCookieTest extends TestCase

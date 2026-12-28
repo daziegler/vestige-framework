@@ -13,7 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use Vestige\Session\Exceptions\NoActiveSessionException;
-use Vestige\Session\GarbageCollection;
+use Vestige\Session\Options\GarbageCollection;
 use Vestige\Session\Session;
 use Vestige\Session\SessionContext;
 use Vestige\Session\SessionMiddleware;

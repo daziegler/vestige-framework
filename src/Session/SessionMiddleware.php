@@ -9,6 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Vestige\Http\Cookie;
+use Vestige\Session\Options\SessionOptions;
 use Vestige\Session\Storage\SessionStorageInterface;
 
 final readonly class SessionMiddleware implements MiddlewareInterface

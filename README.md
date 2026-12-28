@@ -134,10 +134,10 @@ declare(strict_types=1);
 
 use Vestige\Environment;
 use Vestige\Http\SameSite;
-use Vestige\Session\GarbageCollection;
-use Vestige\Session\SessionCookie;
-use Vestige\Session\SessionLifetime;
-use Vestige\Session\SessionOptions;
+use Vestige\Session\Options\GarbageCollection;
+use Vestige\Session\Options\SessionCookie;
+use Vestige\Session\Options\SessionLifetime;
+use Vestige\Session\Options\SessionOptions;
 
 return [
     'options' => new SessionOptions(

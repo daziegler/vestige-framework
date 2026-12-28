@@ -11,6 +11,7 @@ use Vestige\Config\Exceptions\KeyNotFoundException;
 use Vestige\Container\ContainerInterface;
 use Vestige\Container\ServiceProviderInterface;
 use Vestige\Session\Exceptions\InvalidSessionOptionException;
+use Vestige\Session\Options\SessionOptions;
 use Vestige\Session\Storage\FileSessionStorage;
 use Vestige\Session\Storage\SessionStorageInterface;
 

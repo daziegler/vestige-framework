@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Tests\Session;
+namespace Vestige\Tests\Session\Options;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Session\Exceptions\InvalidSessionOptionException;
-use Vestige\Session\SessionLifetime;
+use Vestige\Session\Options\SessionLifetime;
 
 #[CoversClass(SessionLifetime::class)]
 #[CoversClass(InvalidSessionOptionException::class)]

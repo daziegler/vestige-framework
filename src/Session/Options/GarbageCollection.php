@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vestige\Session;
+namespace Vestige\Session\Options;
 
 use Vestige\Session\Exceptions\InvalidSessionOptionException;
 
