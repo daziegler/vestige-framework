@@ -6,6 +6,7 @@ namespace Vestige\Http\Content;
 
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
+use Vestige\Filesystem\FileOperation;
 use Vestige\Http\Content\Exceptions\UnreadableFileException;
 
 final readonly class FileContent implements ContentInterface
@@ -25,8 +26,11 @@ final readonly class FileContent implements ContentInterface
     public function __construct(string $path, private string $contentType)
     {
         $handle = false;
+        $reason = null;
         if (is_file($path) && is_readable($path)) {
-            $handle = fopen($path, self::READ_MODE);
+            $opening = FileOperation::attempt(static fn() => fopen($path, self::READ_MODE));
+            $handle = $opening->result;
+            $reason = $opening->warning;
         }
 
         $stat = false;
@@ -35,7 +39,7 @@ final readonly class FileContent implements ContentInterface
         }
 
         if ($handle === false || $stat === false) {
-            throw UnreadableFileException::forPath($path);
+            throw UnreadableFileException::forPath($path, $reason);
         }
 
         $this->handle = $handle;

@@ -46,6 +46,25 @@ final class SessionExceptionsTest extends TestCase
     }
 
     #[Test]
+    public function read_failed_names_the_path_and_the_reason(): void
+    {
+        $exception = SessionStorageException::readFailed('/tmp/foo/bar', 'Permission denied');
+
+        self::assertSame('Failed to read session file "/tmp/foo/bar": Permission denied', $exception->getMessage());
+    }
+
+    #[Test]
+    public function touch_failed_without_a_reason_names_the_path(): void
+    {
+        $exception = SessionStorageException::touchFailed(path: '/tmp/foo/bar', reason: null);
+
+        self::assertSame(
+            'Failed to extend the lifetime of session file "/tmp/foo/bar".',
+            $exception->getMessage(),
+        );
+    }
+
+    #[Test]
     public function invalid_id_names_the_id(): void
     {
         $exception = SessionStorageException::invalidId('../escape');

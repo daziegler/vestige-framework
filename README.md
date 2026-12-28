@@ -20,7 +20,7 @@ Until the package is published on Packagist, add the repository to your `compose
         { "type": "vcs", "url": "https://github.com/daziegler/vestige-framework" }
     ],
     "require": {
-        "vestige/kernel": "^2.0"
+        "vestige/kernel": "^2.1"
     }
 }
 ```
@@ -36,11 +36,14 @@ A minimal app needs a front controller, a routes file, and an app config.
 
 declare(strict_types=1);
 
+use Vestige\Http\Error\PhpErrorHandler;
 use Vestige\Http\ResponseEmitter;
 use Vestige\Http\ServerRequestReader;
 use Vestige\Kernel;
 
 require __DIR__ . '/../vendor/autoload.php';
+
+new PhpErrorHandler()->install();
 
 $request = new ServerRequestReader()->fromGlobals();
 
@@ -50,6 +53,10 @@ $response = $kernel->handle($request);
 
 new ResponseEmitter()->emit($response);
 ```
+
+`PhpErrorHandler` makes PHP warnings and notices throw, so `ErrorHandlerMiddleware` turns them into a logged 500. Without it the request carries on with a null or false value and can save wrong data. Deprecations, and errors silenced with `@` or `error_reporting`, stay with PHP. A warning during `boot()` or while the response is sent ends in PHP's own fatal error, because the middleware doesn't cover those steps.
+
+Install it in the front controller, not in code that tests run: PHPUnit marks a test that leaves an error handler behind as risky and stops reporting its warnings and deprecations.
 
 `routes.php`:
 
@@ -155,6 +162,10 @@ return [
 ];
 ```
 
+A session file that exists but can't be read or extended, for example because its owner changed, throws `SessionStorageException`. The visitor gets a logged 500 instead of being logged out silently, and garbage collection leaves the file alone.
+
+Session files are named after the SHA-256 hash of the session ID, so a path in a log doesn't reveal the ID.
+
 ## Features
 
 - `Vestige\Kernel` — explicit `boot()` that loads `.env`, PSR-15 `RequestHandlerInterface`, no static state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
@@ -173,6 +184,7 @@ return [
 - `Vestige\Http\ResponseEmitter` — PSR-7 response emission, chunked body output, throws if headers already sent.
 - `Vestige\Http\Problem\Problem` — RFC 9457 problem details, built from HTTP exceptions or status codes.
 - `Vestige\Http\Error\*` — error rendering pipeline: `ErrorHandlerMiddleware`, production + debug renderers, HTML + JSON problem formats.
+- `Vestige\Http\Error\PhpErrorHandler` — turns PHP warnings and notices into `ErrorException`, installed by the front controller.
 - `Vestige\Log\LoggingProvider` — PSR-3 `LoggerInterface` via Monolog, stderr stream handler.
 - `Vestige\Clock\SystemClock` — PSR-20 `ClockInterface`, current time in PHP's default timezone. `SessionProvider` binds it unless something already provides `ClockInterface`.
 - `Vestige\Session\*` — `SessionProvider` + `SessionMiddleware`, cookie-based IDs, file or in-memory storage behind `SessionStorageInterface`.
