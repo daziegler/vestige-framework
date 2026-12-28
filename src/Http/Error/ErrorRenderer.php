@@ -21,37 +21,43 @@ final readonly class ErrorRenderer implements ErrorRendererInterface
 
     public function render(Throwable $throwable, ServerRequestInterface $request): ResponseInterface
     {
-        $path = $request->getUri()->getPath();
-        $errorStatusException = $this->errorStatusException($throwable);
+        $formatRenderer = $this->negotiate($request->getHeaderLine('Accept'));
 
-        if ($errorStatusException !== null) {
-            $problem = Problem::fromHttpException($errorStatusException, $request);
-        } else {
-            $problem = new Problem(
-                status  : HttpStatus::InternalServerError,
-                title   : HttpStatus::InternalServerError->reasonPhrase(),
-                instance: $path === '' ? null : $path,
-            );
+        if ($throwable instanceof HttpStatusExceptionInterface && $throwable->getStatusCode()->isError()) {
+            return $this->renderStatusException($throwable, $request, $formatRenderer);
         }
 
-        $response = $this->negotiate($request->getHeaderLine('Accept'))->render($problem, $throwable);
+        return $this->renderInternalServerError($throwable, $request, $formatRenderer);
+    }
 
-        if ($errorStatusException !== null) {
-            foreach ($errorStatusException->getHeaders() as $name => $value) {
-                $response = $response->withHeader($name, $value);
-            }
+    private function renderStatusException(
+        HttpStatusExceptionInterface $exception,
+        ServerRequestInterface $request,
+        FormatRendererInterface $formatRenderer,
+    ): ResponseInterface {
+        $problem = Problem::fromHttpException($exception, $request);
+        $response = $formatRenderer->render($problem, $exception);
+
+        foreach ($exception->getHeaders() as $name => $value) {
+            $response = $response->withHeader($name, $value);
         }
 
         return $response;
     }
 
-    private function errorStatusException(Throwable $throwable): ?HttpStatusExceptionInterface
-    {
-        if ($throwable instanceof HttpStatusExceptionInterface && $throwable->getStatusCode()->isError()) {
-            return $throwable;
-        }
+    private function renderInternalServerError(
+        Throwable $throwable,
+        ServerRequestInterface $request,
+        FormatRendererInterface $formatRenderer,
+    ): ResponseInterface {
+        $path = $request->getUri()->getPath();
+        $problem = new Problem(
+            status  : HttpStatus::InternalServerError,
+            title   : HttpStatus::InternalServerError->reasonPhrase(),
+            instance: $path === '' ? null : $path,
+        );
 
-        return null;
+        return $formatRenderer->render($problem, $throwable);
     }
 
     private function negotiate(string $accept): FormatRendererInterface
