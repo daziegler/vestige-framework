@@ -24,7 +24,6 @@ final readonly class FileResponse extends Response
         string $path,
         string $contentType,
         ContentDisposition $disposition,
-        string $fileName,
         HttpStatus $status = HttpStatus::Ok,
         array $headers = [],
     ) {
@@ -37,7 +36,7 @@ final readonly class FileResponse extends Response
         }
 
         $content = new FileContent($path, $contentType);
-        $headers[self::CONTENT_DISPOSITION_HEADER] = $disposition->headerValue($fileName);
+        $headers[self::CONTENT_DISPOSITION_HEADER] = $disposition->headerValue();
         $headers[self::CONTENT_LENGTH_HEADER] = (string) $content->sizeInBytes();
 
         parent::__construct(status: $status, content: $content, headers: $headers);

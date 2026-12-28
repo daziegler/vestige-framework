@@ -53,8 +53,7 @@ final class ResponseEmitterTest extends TestCase
         $response = new FileResponse(
             path: $path,
             contentType: 'text/plain',
-            disposition: ContentDisposition::Attachment,
-            fileName: 'numbers.txt',
+            disposition: ContentDisposition::attachment('numbers.txt'),
         );
 
         ob_start();

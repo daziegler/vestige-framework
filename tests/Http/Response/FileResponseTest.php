@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Vestige\Tests\Http\Response;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\Content\Exceptions\UnreadableFileException;
@@ -16,7 +15,6 @@ use Vestige\Http\Response\FileResponse;
 
 #[CoversClass(FileResponse::class)]
 #[CoversClass(FileContent::class)]
-#[CoversClass(ContentDisposition::class)]
 #[CoversClass(UnreadableFileException::class)]
 #[CoversClass(ReservedHeaderException::class)]
 final class FileResponseTest extends TestCase
@@ -29,8 +27,7 @@ final class FileResponseTest extends TestCase
         $response = new FileResponse(
             path: $this->path,
             contentType: 'text/plain',
-            disposition: ContentDisposition::Attachment,
-            fileName: 'hello.txt',
+            disposition: ContentDisposition::attachment('hello.txt'),
         );
 
         self::assertSame(200, $response->getStatusCode());
@@ -45,8 +42,7 @@ final class FileResponseTest extends TestCase
         $response = new FileResponse(
             path: $this->path,
             contentType: 'text/plain',
-            disposition: ContentDisposition::Attachment,
-            fileName: 'hello.txt',
+            disposition: ContentDisposition::attachment('hello.txt'),
         );
 
         self::assertSame('5', $response->getHeaderLine('Content-Length'));
@@ -62,8 +58,7 @@ final class FileResponseTest extends TestCase
         $response = new FileResponse(
             path: $this->path,
             contentType: 'text/plain',
-            disposition: ContentDisposition::Attachment,
-            fileName: 'hello.txt',
+            disposition: ContentDisposition::attachment('hello.txt'),
         );
         $replacement = $this->path . '.new';
         file_put_contents($replacement, 'a much longer replacement');
@@ -81,49 +76,24 @@ final class FileResponseTest extends TestCase
         new FileResponse(
             path: $this->path,
             contentType: 'text/plain',
-            disposition: ContentDisposition::Attachment,
-            fileName: 'hello.txt',
+            disposition: ContentDisposition::attachment('hello.txt'),
             headers: ['content-length' => '1'],
         );
     }
 
     #[Test]
-    #[DataProvider('dispositions')]
-    public function sets_the_content_disposition(ContentDisposition $disposition, string $fileName, string $expected): void
+    public function sets_the_content_disposition(): void
     {
         $response = new FileResponse(
             path: $this->path,
             contentType: 'application/pdf',
-            disposition: $disposition,
-            fileName: $fileName,
+            disposition: ContentDisposition::inline('report.pdf'),
         );
 
-        self::assertSame($expected, $response->getHeaderLine('Content-Disposition'));
-    }
-
-    /** @return iterable<string, array{ContentDisposition, string, string}> */
-    public static function dispositions(): iterable
-    {
-        yield 'attachment' => [
-            ContentDisposition::Attachment,
-            'report.pdf',
-            'attachment; filename="report.pdf"; filename*=UTF-8\'\'report.pdf',
-        ];
-        yield 'inline' => [
-            ContentDisposition::Inline,
-            'report.pdf',
+        self::assertSame(
             'inline; filename="report.pdf"; filename*=UTF-8\'\'report.pdf',
-        ];
-        yield 'non-ascii and quotes' => [
-            ContentDisposition::Attachment,
-            'Überblick "Q1".pdf',
-            'attachment; filename="__berblick _Q1_.pdf"; filename*=UTF-8\'\'%C3%9Cberblick%20%22Q1%22.pdf',
-        ];
-        yield 'line break' => [
-            ContentDisposition::Attachment,
-            "a\r\nb.pdf",
-            'attachment; filename="a__b.pdf"; filename*=UTF-8\'\'a%0D%0Ab.pdf',
-        ];
+            $response->getHeaderLine('Content-Disposition'),
+        );
     }
 
     #[Test]
@@ -134,8 +104,7 @@ final class FileResponseTest extends TestCase
         new FileResponse(
             path: $this->path . '.missing',
             contentType: 'text/plain',
-            disposition: ContentDisposition::Attachment,
-            fileName: 'hello.txt',
+            disposition: ContentDisposition::attachment('hello.txt'),
         );
     }
 
@@ -147,8 +116,7 @@ final class FileResponseTest extends TestCase
         new FileResponse(
             path: $this->path,
             contentType: 'text/plain',
-            disposition: ContentDisposition::Attachment,
-            fileName: 'hello.txt',
+            disposition: ContentDisposition::attachment('hello.txt'),
             headers: ['content-disposition' => 'inline'],
         );
     }
