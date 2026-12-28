@@ -6,7 +6,7 @@ namespace Vestige\Exceptions;
 
 use RuntimeException;
 
-final class KernelNotBootedException extends RuntimeException
+final class KernelNotBootedException extends RuntimeException implements KernelExceptionInterface
 {
     public static function create(): self
     {

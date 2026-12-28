@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Vestige\Http\Problem;
 
 use Psr\Http\Message\ServerRequestInterface;
-use Vestige\Http\Exceptions\HttpExceptionInterface;
+use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
 use Vestige\Http\Exceptions\PublicMessageInterface;
 use Vestige\Http\HttpStatus;
 
@@ -26,7 +26,7 @@ final readonly class Problem
         return new self(status: $status, title: $status->reasonPhrase());
     }
 
-    public static function fromHttpException(HttpExceptionInterface $exception, ServerRequestInterface $request): self
+    public static function fromHttpException(HttpStatusExceptionInterface $exception, ServerRequestInterface $request): self
     {
         $status = $exception->getStatusCode();
         $path = $request->getUri()->getPath();

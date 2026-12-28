@@ -8,7 +8,7 @@ use RuntimeException;
 use Throwable;
 use Vestige\Http\HttpStatus;
 
-abstract class HttpException extends RuntimeException implements HttpExceptionInterface
+abstract class HttpException extends RuntimeException implements HttpStatusExceptionInterface
 {
     /** @param array<string, string> $headers */
     public function __construct(

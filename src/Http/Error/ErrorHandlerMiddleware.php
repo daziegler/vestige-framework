@@ -10,7 +10,7 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Vestige\Http\Exceptions\HttpExceptionInterface;
+use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
 
 final readonly class ErrorHandlerMiddleware implements MiddlewareInterface
 {
@@ -33,7 +33,7 @@ final readonly class ErrorHandlerMiddleware implements MiddlewareInterface
     private function log(Throwable $throwable): void
     {
         $shouldLog = match (true) {
-            $throwable instanceof HttpExceptionInterface => $throwable->getStatusCode()->isServerError(),
+            $throwable instanceof HttpStatusExceptionInterface => $throwable->getStatusCode()->isServerError(),
             default => true,
         };
 

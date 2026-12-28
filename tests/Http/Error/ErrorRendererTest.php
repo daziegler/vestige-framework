@@ -14,6 +14,7 @@ use Vestige\Http\Error\ErrorRenderer;
 use Vestige\Http\Error\Format\HtmlErrorFormatRenderer;
 use Vestige\Http\Error\Format\JsonProblemFormatRenderer;
 use Vestige\Http\Error\Format\Responder;
+use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\HttpMethod;
@@ -78,6 +79,19 @@ final class ErrorRendererTest extends TestCase
         self::assertSame(500, $data['status']);
         self::assertSame('/x', $data['instance']);
         self::assertArrayNotHasKey('message', $data);
+    }
+
+    /**
+     * InvalidRouteException is an Http exception without a status, so it must render as a plain 500.
+     */
+    #[Test]
+    public function maps_an_http_exception_without_a_status_to_a_500_problem(): void
+    {
+        $exception = InvalidRouteException::forNonController('NotAController');
+
+        $response = $this->renderer()->render($exception, $this->request('/x', 'application/json'));
+
+        self::assertSame(500, $response->getStatusCode());
     }
 
     #[Test]

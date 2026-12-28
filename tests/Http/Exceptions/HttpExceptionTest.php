@@ -9,7 +9,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Vestige\Http\Exceptions\ConflictException;
 use Vestige\Http\Exceptions\ForbiddenException;
+use Vestige\Http\Exceptions\HeadersAlreadySentException;
 use Vestige\Http\Exceptions\HttpException;
+use Vestige\Http\Exceptions\HttpExceptionInterface;
+use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
+use Vestige\Http\Exceptions\InvalidRouteException;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
 use Vestige\Http\Exceptions\UnauthorizedException;
@@ -18,6 +22,8 @@ use Vestige\Http\HttpMethod;
 use Vestige\Http\HttpStatus;
 
 #[CoversClass(HttpException::class)]
+#[CoversClass(InvalidRouteException::class)]
+#[CoversClass(HeadersAlreadySentException::class)]
 #[CoversClass(NotFoundException::class)]
 #[CoversClass(MethodNotAllowedException::class)]
 #[CoversClass(UnauthorizedException::class)]
@@ -26,6 +32,27 @@ use Vestige\Http\HttpStatus;
 #[CoversClass(UnprocessableEntityException::class)]
 final class HttpExceptionTest extends TestCase
 {
+    #[Test]
+    public function status_exceptions_implement_the_status_interface_and_the_marker(): void
+    {
+        $exception = new NotFoundException();
+
+        self::assertInstanceOf(HttpStatusExceptionInterface::class, $exception);
+        self::assertInstanceOf(HttpExceptionInterface::class, $exception);
+    }
+
+    #[Test]
+    public function invalid_route_exception_implements_the_marker(): void
+    {
+        self::assertInstanceOf(HttpExceptionInterface::class, InvalidRouteException::forNonController('NotAController'));
+    }
+
+    #[Test]
+    public function headers_already_sent_exception_implements_the_marker(): void
+    {
+        self::assertInstanceOf(HttpExceptionInterface::class, HeadersAlreadySentException::create());
+    }
+
     #[Test]
     public function not_found_exception_has_status_404(): void
     {

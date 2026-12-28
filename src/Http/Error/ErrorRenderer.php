@@ -7,7 +7,7 @@ namespace Vestige\Http\Error;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
-use Vestige\Http\Exceptions\HttpExceptionInterface;
+use Vestige\Http\Exceptions\HttpStatusExceptionInterface;
 use Vestige\Http\HttpStatus;
 use Vestige\Http\Problem\Problem;
 
@@ -23,7 +23,7 @@ final readonly class ErrorRenderer implements ErrorRendererInterface
     {
         $path = $request->getUri()->getPath();
 
-        if ($throwable instanceof HttpExceptionInterface) {
+        if ($throwable instanceof HttpStatusExceptionInterface) {
             $problem = Problem::fromHttpException($throwable, $request);
         } else {
             $problem = new Problem(
@@ -35,7 +35,7 @@ final readonly class ErrorRenderer implements ErrorRendererInterface
 
         $response = $this->negotiate($request->getHeaderLine('Accept'))->render($problem, $throwable);
 
-        if ($throwable instanceof HttpExceptionInterface) {
+        if ($throwable instanceof HttpStatusExceptionInterface) {
             foreach ($throwable->getHeaders() as $name => $value) {
                 $response = $response->withHeader($name, $value);
             }

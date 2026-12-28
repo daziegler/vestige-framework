@@ -7,7 +7,7 @@ namespace Vestige\Exceptions;
 use RuntimeException;
 use Vestige\Environment;
 
-final class EnvironmentException extends RuntimeException
+final class EnvironmentException extends RuntimeException implements KernelExceptionInterface
 {
     public static function missing(): self
     {

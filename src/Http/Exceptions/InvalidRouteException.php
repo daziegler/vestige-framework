@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Psr\Http\Server\MiddlewareInterface;
 use Vestige\Http\ControllerInterface;
 
-final class InvalidRouteException extends InvalidArgumentException
+final class InvalidRouteException extends InvalidArgumentException implements HttpExceptionInterface
 {
     public static function forNonController(string $class): self
     {

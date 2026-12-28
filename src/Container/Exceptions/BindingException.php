@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Vestige\Container\Exceptions;
 
 use LogicException;
-use Psr\Container\ContainerExceptionInterface;
 
 final class BindingException extends LogicException implements ContainerExceptionInterface
 {
