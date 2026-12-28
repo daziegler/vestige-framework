@@ -207,6 +207,16 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     }
 
     #[Test]
+    public function gc_leaves_a_subdirectory_alone(): void
+    {
+        mkdir($this->dir . '/subdirectory', 0700, true);
+
+        $this->storage->gc();
+
+        self::assertDirectoryExists($this->dir . '/subdirectory');
+    }
+
+    #[Test]
     public function gc_removes_a_corrupt_file(): void
     {
         $this->storage->write(self::ID, ['user' => 42], 100);
