@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace Vestige;
 
-use Dotenv\Dotenv;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Vestige\Config\Config;
+use Vestige\Config\DotenvLoader;
 use Vestige\Container\Container;
 use Vestige\Container\ServiceProviderInterface;
 use Vestige\Exceptions\KernelNotBootedException;
 use Vestige\Exceptions\RoutesFileException;
 use Vestige\Http\MiddlewarePipeline;
+use Vestige\Http\NyholmPsr17Provider;
 use Vestige\Http\RouteCollection;
 use Vestige\Http\Router;
 use Vestige\Http\Routing\FastRouteDispatcher;
@@ -42,7 +40,7 @@ final class Kernel implements RequestHandlerInterface
             return;
         }
 
-        Dotenv::createImmutable($this->basePath)->safeLoad();
+        new DotenvLoader()->load($this->basePath);
         $this->config = Config::fromDirectory($this->basePath . '/config');
 
         $this->initContainer();
@@ -59,9 +57,7 @@ final class Kernel implements RequestHandlerInterface
         $this->container->bind(Config::class, $this->config);
         $this->container->bind(Environment::class, Environment::fromGlobals());
 
-        $psr17 = new Psr17Factory();
-        $this->container->bind(ResponseFactoryInterface::class, $psr17);
-        $this->container->bind(StreamFactoryInterface::class, $psr17);
+        new NyholmPsr17Provider()->register($this->container);
     }
 
     private function initRouter(): void
