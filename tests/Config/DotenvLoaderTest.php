@@ -38,6 +38,23 @@ final class DotenvLoaderTest extends TestCase
         self::assertSame('from-environment', $_ENV[self::VARIABLE]);
     }
 
+    /**
+     * Some server setups expose a real variable only through getenv(). A .env value written to $_ENV would then win,
+     * because Environment::fromGlobals() reads $_ENV first.
+     */
+    #[Test]
+    public function keeps_a_variable_that_is_set_only_in_the_process_environment(): void
+    {
+        file_put_contents($this->directory . '/.env', sprintf("%s=from-file\n", self::VARIABLE));
+        putenv(sprintf('%s=from-environment', self::VARIABLE));
+
+        new DotenvLoader()->load($this->directory);
+
+        self::assertArrayNotHasKey(self::VARIABLE, $_ENV);
+        self::assertArrayNotHasKey(self::VARIABLE, $_SERVER);
+        self::assertSame('from-environment', getenv(self::VARIABLE));
+    }
+
     #[Test]
     public function ignores_a_missing_env_file(): void
     {
