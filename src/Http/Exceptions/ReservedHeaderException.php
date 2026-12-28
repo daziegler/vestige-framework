@@ -17,4 +17,9 @@ final class ReservedHeaderException extends InvalidArgumentException implements 
     {
         return new self('Location comes from the redirect target; remove it from the headers.');
     }
+
+    public static function contentDisposition(): self
+    {
+        return new self('Content-Disposition comes from the file response; remove it from the headers.');
+    }
 }
