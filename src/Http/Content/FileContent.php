@@ -24,17 +24,17 @@ final readonly class FileContent implements ContentInterface
      */
     public function __construct(string $path, private string $contentType)
     {
-        if (is_file($path) === false || is_readable($path) === false) {
-            throw UnreadableFileException::forPath($path);
+        $handle = false;
+        if (is_file($path) && is_readable($path)) {
+            $handle = fopen($path, self::READ_MODE);
         }
 
-        $handle = fopen($path, self::READ_MODE);
-        if ($handle === false) {
-            throw UnreadableFileException::forPath($path);
+        $stat = false;
+        if ($handle !== false) {
+            $stat = fstat($handle);
         }
 
-        $stat = fstat($handle);
-        if ($stat === false) {
+        if ($handle === false || $stat === false) {
             throw UnreadableFileException::forPath($path);
         }
 
