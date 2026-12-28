@@ -47,19 +47,28 @@ final readonly class FileSessionStorage implements SessionStorageInterface
 
         $json = json_encode(['ttl' => $ttl, 'data' => $data]);
         if ($json === false) {
-            throw SessionStorageException::writeFailed($path);
+            throw SessionStorageException::writeFailed($path, json_last_error_msg());
         }
 
-        $tmp = @tempnam($this->dir, 'tmp');
-        if ($tmp === false || @file_put_contents($tmp, $json) === false) {
-            throw SessionStorageException::writeFailed($path);
+        $creating = FileOperation::attempt(fn(): string|false => tempnam($this->dir, 'tmp'));
+        $tmp = $creating->result;
+        if ($tmp === false) {
+            throw SessionStorageException::writeFailed($path, $creating->warning);
+        }
+
+        $writing = FileOperation::attempt(static fn(): int|false => file_put_contents($tmp, $json));
+        if ($writing->result === false) {
+            $this->removeIfExists($tmp);
+
+            throw SessionStorageException::writeFailed($path, $writing->warning);
         }
 
         @touch($tmp, $this->clock->now()->getTimestamp());
-        if (@rename($tmp, $path) === false) {
+        $renaming = FileOperation::attempt(static fn(): bool => rename($tmp, $path));
+        if ($renaming->result === false) {
             $this->removeIfExists($tmp);
 
-            throw SessionStorageException::writeFailed($path);
+            throw SessionStorageException::writeFailed($path, $renaming->warning);
         }
     }
 
@@ -181,10 +190,10 @@ final readonly class FileSessionStorage implements SessionStorageInterface
             return;
         }
 
-        @mkdir($this->dir, 0700, true);
+        $creating = FileOperation::attempt(fn(): bool => mkdir($this->dir, 0700, true));
 
         if (is_dir($this->dir) === false || is_writable($this->dir) === false) {
-            throw SessionStorageException::notWritable($this->dir);
+            throw SessionStorageException::notWritable($this->dir, $creating->warning);
         }
     }
 }

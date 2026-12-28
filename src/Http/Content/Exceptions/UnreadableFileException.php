@@ -8,8 +8,15 @@ use RuntimeException;
 
 final class UnreadableFileException extends RuntimeException implements ContentExceptionInterface
 {
-    public static function forPath(string $path): self
+    /**
+     * @param string|null $reason PHP's warning when the file passed the checks but could not be opened
+     */
+    public static function forPath(string $path, ?string $reason = null): self
     {
-        return new self(sprintf('File "%s" does not exist or is not readable.', $path));
+        if ($reason === null) {
+            return new self(sprintf('File "%s" does not exist or is not readable.', $path));
+        }
+
+        return new self(sprintf('File "%s" could not be opened: %s', $path, $reason));
     }
 }

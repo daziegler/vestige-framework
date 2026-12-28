@@ -8,14 +8,17 @@ use RuntimeException;
 
 final class SessionStorageException extends RuntimeException implements SessionExceptionInterface
 {
-    public static function notWritable(string $dir): self
+    public static function notWritable(string $dir, ?string $reason = null): self
     {
-        return new self(sprintf('Session storage directory "%s" is not writable or could not be created.', $dir));
+        return self::withReason(
+            sprintf('Session storage directory "%s" is not writable or could not be created', $dir),
+            $reason,
+        );
     }
 
-    public static function writeFailed(string $path): self
+    public static function writeFailed(string $path, ?string $reason = null): self
     {
-        return new self(sprintf('Failed to write session file "%s".', $path));
+        return self::withReason(sprintf('Failed to write session file "%s"', $path), $reason);
     }
 
     public static function readFailed(string $path, ?string $reason): self

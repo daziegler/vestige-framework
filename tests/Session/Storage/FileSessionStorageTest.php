@@ -110,6 +110,7 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
         $storage = new FileSessionStorage('/proc/vestige-cannot-exist', $this->clock);
 
         $this->expectException(SessionStorageException::class);
+        $this->expectExceptionMessage('mkdir()');
         $storage->write(self::ID, [], 100);
     }
 
@@ -117,6 +118,7 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
     public function unencodable_data_throws(): void
     {
         $this->expectException(SessionStorageException::class);
+        $this->expectExceptionMessage('Malformed UTF-8 characters');
         $this->storage->write(self::ID, ['bad' => "\xB1\x31"], 100);
     }
 
@@ -233,7 +235,8 @@ final class FileSessionStorageTest extends SessionStorageContractTestCase
         try {
             WithPhpErrorHandler::run(fn() => $this->storage->write(self::ID, ['user' => 42], 100));
             self::fail('The failed rename was not reported.');
-        } catch (SessionStorageException) {
+        } catch (SessionStorageException $sessionStorageException) {
+            self::assertStringContainsString('Is a directory', $sessionStorageException->getMessage());
             self::assertSame([$this->dir . '/' . self::ID], glob($this->dir . '/*'));
         }
     }

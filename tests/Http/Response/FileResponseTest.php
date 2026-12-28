@@ -102,6 +102,7 @@ final class FileResponseTest extends TestCase
     public function rejects_a_missing_file(): void
     {
         $this->expectException(UnreadableFileException::class);
+        $this->expectExceptionMessage('does not exist or is not readable');
 
         new FileResponse(
             path: $this->path . '.missing',
@@ -111,9 +112,10 @@ final class FileResponseTest extends TestCase
     }
 
     #[Test]
-    public function rejects_a_file_that_cannot_be_opened_while_php_errors_throw(): void
+    public function rejects_a_file_that_cannot_be_opened_with_the_reason_while_php_errors_throw(): void
     {
         $this->expectException(UnreadableFileException::class);
+        $this->expectExceptionMessage('could not be opened: fopen(');
 
         WithPhpErrorHandler::run(static fn(): FileResponse => new FileResponse(
             path: UnopenableFiles::DIRECTORY . '/hello.txt',

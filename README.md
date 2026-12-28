@@ -162,6 +162,8 @@ return [
 ];
 ```
 
+A session file that exists but can't be read or extended, for example because its owner changed, throws `SessionStorageException`. The visitor gets a logged 500 instead of being logged out silently, and garbage collection leaves the file alone.
+
 ## Features
 
 - `Vestige\Kernel` — explicit `boot()` that loads `.env`, PSR-15 `RequestHandlerInterface`, no static state, no facades. `providers:` takes provider instances, registered after the configured providers and before eager loading.
