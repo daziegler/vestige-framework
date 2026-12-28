@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Vestige\Http;
 
-use InvalidArgumentException;
 use Stringable;
+use Vestige\Http\Exceptions\InvalidCookieException;
 
 final readonly class Cookie implements Stringable
 {
@@ -27,7 +27,7 @@ final readonly class Cookie implements Stringable
         }
 
         if ($this->sameSite === SameSite::None && $this->secure === false) {
-            throw new InvalidArgumentException('SameSite=None requires the Secure attribute.');
+            throw InvalidCookieException::sameSiteNoneWithoutSecure();
         }
     }
 
@@ -70,7 +70,7 @@ final readonly class Cookie implements Stringable
     private function assertHeaderSafe(string $attribute, string $value): void
     {
         if (preg_match('/[\x00-\x1F\x7F;]/', $value) === 1) {
-            throw new InvalidArgumentException(sprintf('Cookie %s must not contain ";" or control characters.', $attribute));
+            throw InvalidCookieException::unsafeAttribute($attribute);
         }
     }
 }

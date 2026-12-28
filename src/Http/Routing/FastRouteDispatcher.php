@@ -6,7 +6,7 @@ namespace Vestige\Http\Routing;
 
 use FastRoute\Dispatcher as FastRouteContract;
 use FastRoute\RouteCollector;
-use LogicException;
+use Vestige\Http\Exceptions\UnknownDispatchResultException;
 use Vestige\Http\HttpMethod;
 use Vestige\Http\Route;
 use Vestige\Http\RouteCollection;
@@ -35,7 +35,7 @@ final readonly class FastRouteDispatcher implements DispatcherInterface
             FastRouteContract::NOT_FOUND => new NotFound(),
             FastRouteContract::METHOD_NOT_ALLOWED => $this->methodNotAllowed($info),
             FastRouteContract::FOUND => $this->found($info),
-            default => throw new LogicException('Unexpected FastRoute dispatcher result.'),
+            default => throw UnknownDispatchResultException::fromFastRoute(),
         };
     }
 

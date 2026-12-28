@@ -11,14 +11,18 @@ use PHPUnit\Framework\TestCase;
 use Vestige\Container\Container;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
+use Vestige\Http\Exceptions\UnknownDispatchResultException;
 use Vestige\Http\Route;
 use Vestige\Http\RouteCollection;
 use Vestige\Http\Router;
+use Vestige\Http\Routing\DispatcherInterface;
+use Vestige\Http\Routing\DispatchResultInterface;
 use Vestige\Http\Routing\FastRouteDispatcher;
 use Vestige\Tests\Http\Fixtures\HelloController;
 use Vestige\Tests\Http\Fixtures\NameEchoController;
 
 #[CoversClass(Router::class)]
+#[CoversClass(UnknownDispatchResultException::class)]
 final class RouterTest extends TestCase
 {
     #[Test]
@@ -54,6 +58,24 @@ final class RouterTest extends TestCase
         $response = $router->handle($request);
 
         self::assertSame('world', (string) $response->getBody());
+    }
+
+    /**
+     * DispatcherInterface is public, so a custom dispatcher can return a result type the router does not know.
+     */
+    #[Test]
+    public function unknown_dispatch_result_throws(): void
+    {
+        $dispatcher = new class implements DispatcherInterface {
+            public function dispatch(string $method, string $path): DispatchResultInterface
+            {
+                return new class implements DispatchResultInterface {};
+            }
+        };
+        $router = new Router(new Container(), $dispatcher);
+
+        $this->expectException(UnknownDispatchResultException::class);
+        $router->handle(new Psr17Factory()->createServerRequest('GET', '/'));
     }
 
     #[Test]

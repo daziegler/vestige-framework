@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Vestige\Http;
 
-use LogicException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Vestige\Container\ContainerInterface;
 use Vestige\Http\Exceptions\MethodNotAllowedException;
 use Vestige\Http\Exceptions\NotFoundException;
+use Vestige\Http\Exceptions\UnknownDispatchResultException;
 use Vestige\Http\Routing\DispatcherInterface;
 use Vestige\Http\Routing\Found;
 use Vestige\Http\Routing\MethodNotAllowed;
@@ -34,7 +34,7 @@ final readonly class Router implements RequestHandlerInterface
             $result instanceof Found => $this->dispatchFound($request, $result),
             $result instanceof MethodNotAllowed => throw new MethodNotAllowedException($result->allowedMethods),
             $result instanceof NotFound => throw new NotFoundException(),
-            default => throw new LogicException('Unhandled dispatch result type: ' . $result::class),
+            default => throw UnknownDispatchResultException::forResult($result),
         };
     }
 
